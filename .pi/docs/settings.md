@@ -157,7 +157,7 @@ Pi uses `enabledModels` for startup selection and model cycling; `/model` can sw
 | `npm:@cortexkit/pi-magic-context` | Long-lived conversation/context management, retrievable history and project memory instead of repeatedly reconstructing old decisions. Its background-agent and retention settings live in the separate CortexKit configuration. |
 | `npm:@cortexkit/aft-pi` | Indexed/structural source navigation, guarded file operations and managed shell execution. Reuse one tool integration rather than reconstructing these operations with shell commands. AFT's own switches live outside this file. |
 | `npm:pi-hide-providers` | Hide unwanted providers/models from discovery lists, reducing selection noise beyond the working scope. Its blocklist is separate from `enabledModels`; it wraps model-runtime accessors rather than providing a billing limit. |
-| `npm:pi-web-access` | Dedicated source-linked web search and content retrieval for current external evidence. Its routing/browser/privacy controls are in `web-search.json`. |
+| `npm:pi-web-access` | Dedicated source-linked web search and content retrieval for current external evidence. Its search providers, file precedence and browser controls are covered in [pi-web-access.md](pi-web-access.md). |
 | `npm:@juicesharp/rpiv-ask-user-question` | Structured operator decisions with selectable choices and artifact previews rather than ambiguous free-form questionnaires. |
 | `npm:pi-context-view` | Inspect what occupies context and which instructions/tool definitions extensions inject; useful for diagnosing context overhead instead of inferring it from the visible transcript. |
 | `/w/projects/pi-toolview` | Load the maintained local tool-card/editor/footer presentation package directly, keeping tool output compact and navigable. |
@@ -171,7 +171,7 @@ Relative local sources resolve from the settings file; npm entries load managed 
 
 The `subagents` subtree is covered by [pi-subagents.md](pi-subagents.md): `defaultExtensions`, `defaultSubagentOnlyExtensions`, disabled external profiles, every selected role's `model`/`thinking`, instruction and skill inheritance, `skills`, `tools`, and role-specific provider overrides. Keep those values and their motivation there rather than maintaining a second child configuration here.
 
-Other extension files such as `web-search.json`, CortexKit JSONC and UI overlays are separate configuration topics. This guide's `settings.json` coverage does not imply those files have been documented.
+[pi-web-access.md](pi-web-access.md) owns `web-search.json`. CortexKit JSONC and UI overlays are separate configuration topics outside this guide.
 
 ## Main skill discovery
 

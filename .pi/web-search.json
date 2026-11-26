@@ -1,0 +1,7 @@
+{
+  "provider": ["exa", "openai", "parallel-mcp", "degoog", "duckduckgo", "keenable", "anysearch"],
+  "fetchRouting": {
+    "providers": ["http", "jina"],
+    "allowRemoteHostedProviders": true
+  }
+}
