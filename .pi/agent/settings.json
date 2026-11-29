@@ -4,7 +4,7 @@
   "theme": "gruvbox-dark-hard",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-sol",
-  "defaultThinkingLevel": "xhigh",
+  "defaultThinkingLevel": "high",
   "packages": [
     "npm:@cortexkit/pi-magic-context",
     "npm:@cortexkit/aft-pi",

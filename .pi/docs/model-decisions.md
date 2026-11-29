@@ -187,6 +187,8 @@ The [consultant policy guide](agents-md/consultant.md) explains authorization an
 
 **Status:** Operator-authorized and applied to `agent/settings.json` and the configuration guides on 2026-11-18. This changes the defaults for new sessions and role launches after configuration refresh, not existing sessions' recorded models or already-running children.
 
+**Supersession:** The [2026-11-29 decision](#2026-11-29--high-thinking-by-default-for-sol-62) changes the main thinking default from `xhigh` to `high`. The model and subagent assignments from this migration remain in place.
+
 ### Evidence and selection framework
 
 The operator requests migration to the newly released Astra/Sol generation under the existing [selection procedure](model-selection.md#refresh-workflow). The [2026-11-18 assessment](models-2026-11-18.md) records official release, task-fit, interface and economic evidence separately from these configuration choices. OpenAI released `gpt-6.2-astra` and `gpt-6.2-sol` on 2026-11-17; both already appear under `openai-codex` in the local Pi catalog.
@@ -216,3 +218,11 @@ This supersedes the main-model ID in the 2026-10-31 decision and its retained re
 - Existing primaries need refreshed settings/instructions; a restored session can retain its old model. Select Sol 6.2 explicitly with `/model` when updating an existing main session, preserving xhigh. Reviewer follows the active parent, not the `defaultModel` field. Retained/resumed children preserve their launch contract; use a fresh child to adopt a new role pin.
 
 Verification is limited to source, catalog and file inspection under the local prohibition on configuration tests and model-backed test scenarios. No local benchmark, SDK probe or model-access test is part of this decision. Reconsider the selected depth or generation if ordinary use reveals consequential omissions, repeated rework, changed access or unacceptable allowance consumption; do not add automatic escalation or fallback.
+
+## 2026-11-29 — High thinking by default for Sol 6.2
+
+**Status:** Operator-approved and applied. Keep `openai-codex/gpt-6.2-sol` as the main model and change the shared startup `defaultThinkingLevel` from `xhigh` to `high`. Existing sessions may retain their selected effort. No model, model-list or subagent setting changes; reviewer still inherits the active parent's model with fixed `max`.
+
+**Evidence:** [MyPriors' GPT-6.2 Sol comparison](https://mypriors.com/models/gpt-6.2-sol), accessed 2026-11-29, shows **54.8** for `high` and **55.6** for `xhigh` on its General frontier index, a gain of **0.8 points**. The same page reports lower time per task at `high` (4.6 vs. 5.1 min, from T3 Code sessions) and lower estimated cost per task ($0.030 vs. $0.035, using its subscription pricing method). These are external observations and estimates, not measurements or a forecast of Pi latency, total task cost or Codex allowance consumption on this account.
+
+**Rationale and trade-off:** The operator accepts the small aggregate score difference in exchange for a lighter default in ordinary work. The aggregate does not establish equivalent quality on specific tasks: MyPriors reports **40.2%** at `high` versus **42.8%** at `xhigh` on FrontierCode 2.0-AA, and OpenAI's [task guidance](models-2026-11-18.md#task-specific-capabilities) still recommends Extra High for multistep work involving testing and revision. Keep `xhigh` available for explicit selection when the task warrants it. This supersedes only the main effort choice from 2026-11-18 and does not invalidate the reported failures of Sol 6.1/high recorded on 2026-10-31. Revisit the default if consequential omissions or repeated rework recur in ordinary use. No automatic switching or fallback is introduced.

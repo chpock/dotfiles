@@ -74,6 +74,7 @@
 /.pi/agent/sessions/
 /.pi/agent/install/
 /.pi/agent/auth.json
+/.pi/agent/accounts.json
 /.pi/agent/models-store.json
 /.pi/agent/crashes.json
 # This file is from npm:@tmustier/pi-usage-extension
