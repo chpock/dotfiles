@@ -156,6 +156,7 @@ Pi uses `enabledModels` for startup selection and model cycling; `/model` can sw
 | --- | --- |
 | `npm:@cortexkit/pi-magic-context` | Long-lived conversation/context management, retrievable history and project memory instead of repeatedly reconstructing old decisions. Its background-agent and retention settings live in the separate CortexKit configuration. |
 | `npm:@cortexkit/aft-pi` | Indexed/structural source navigation, guarded file operations and managed shell execution. Reuse one tool integration rather than reconstructing these operations with shell commands. AFT's own switches live outside this file. |
+| `/w/projects/pi-aft-bash-activity` | Track background AFT Bash tasks from the local checkout. See the [Herdr bridge](extensions/aft-bash-activity-herdr-bridge.md) for the optional pane integration. |
 | `npm:pi-hide-providers` | Hide unwanted providers/models from discovery lists, reducing selection noise beyond the working scope. Its blocklist is separate from `enabledModels`; it wraps model-runtime accessors rather than providing a billing limit. |
 | `npm:pi-web-access` | Dedicated source-linked web search and content retrieval for current external evidence. Its search providers, file precedence and browser controls are covered in [pi-web-access.md](pi-web-access.md). |
 | `npm:@juicesharp/rpiv-ask-user-question` | Structured operator decisions with selectable choices and artifact previews rather than ambiguous free-form questionnaires. |

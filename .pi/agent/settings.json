@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.6.1",
+  "lastChangelogVersion": "1.7.0",
   "theme": "gruvbox-dark-hard",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-sol",
@@ -18,7 +18,8 @@
     "npm:pi-intercom",
     "npm:@tmustier/pi-usage-extension",
     "/w/projects/pi-toolview",
-    "npm:@cortexkit/pi-anthropic-auth@2.4.10"
+    "npm:@cortexkit/pi-anthropic-auth@2.4.10",
+    "npm:pi-aft-bash-activity"
   ],
   "skills": [
     "-/home/kot/.agents/skills/codebase-exploration/SKILL.md",
@@ -441,9 +442,10 @@
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.8.4",
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.9.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
-    "{\"source\":\"npm:@tmustier/pi-usage-extension\",\"scope\":\"user\"}": "0.10.2"
+    "{\"source\":\"npm:@tmustier/pi-usage-extension\",\"scope\":\"user\"}": "0.10.2",
+    "{\"source\":\"npm:pi-aft-bash-activity\",\"scope\":\"user\"}": "0.1.0"
   }
 }
