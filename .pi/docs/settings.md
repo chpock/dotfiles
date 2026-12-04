@@ -96,7 +96,7 @@ Selected main-agent baseline, as a merge fragment for `~/.pi/agent/settings.json
 {
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-sol",
-  "defaultThinkingLevel": "high"
+  "defaultThinkingLevel": "xhigh"
 }
 ```
 
@@ -104,7 +104,7 @@ Selected main-agent baseline, as a merge fragment for `~/.pi/agent/settings.json
 | --- | --- | --- |
 | `defaultProvider: "openai-codex"` | Uses the ChatGPT-sign-in provider as the startup preference, matching the subscription access path. Provider identity matters: an API-key model with the same bare ID is a different connection/accounting path. | Pi chooses a provider automatically when no stronger selection exists. |
 | `defaultModel: "gpt-6.2-sol"` | Selects the current General-capability Sol successor for complex work at lower Standard credit weights than Astra 6.2. The [model comparison](models-2026-11-18.md#task-specific-capabilities) and [2026-11-18 migration decision](model-decisions.md#2026-11-18--astra-and-sol-62-successors) record evidence and the in-class replacement of Sol 6.1. | Pi chooses a model automatically when no stronger selection exists. |
-| `defaultThinkingLevel: "high"` | Uses `high` for ordinary work with Sol 6.2. The [2026-11-29 decision](model-decisions.md#2026-11-29--high-thinking-by-default-for-sol-62) records the small aggregate benchmark gain from `xhigh` and the limits of that comparison. Select `xhigh` explicitly when the task warrants it. | A per-model startup setting can apply; otherwise Pi's builtin default is `medium`, subject to model support and stronger session/launch selection. |
+| `defaultThinkingLevel: "xhigh"` | Restores `xhigh` for Sol 6.2 after the operator reported a sharp drop in quality during ordinary work at `high`. The [2026-11-30 decision](model-decisions.md#2026-11-30--restore-xhigh-for-sol-62) records why practical results outweighed the small aggregate benchmark gap. | A per-model startup setting can apply; otherwise Pi's builtin default is `medium`, subject to model support and stronger session/launch selection. |
 
 These are startup defaults, not a mechanism that overwrites every active session: CLI/explicit selection, project settings, per-model thinking and restored session state can matter. The design assumes the main agent uses the selected defaults; no live tracking of temporary session changes is required.
 
