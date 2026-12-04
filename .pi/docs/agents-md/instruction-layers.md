@@ -47,6 +47,7 @@ The shared file carries concise standing requirements for all relevant agents:
 - review findings as claims requiring verification;
 - commit, push, publication and deployment authorization;
 - [language rules for work and agent-to-agent communication](work-language.md);
+- [paragraphs and source line breaks in plans, reports, and documentation](paragraphs-and-line-breaks.md);
 - destination precedence, established artifact bindings and no invented replacement paths;
 - decision boundaries and the route for escalation appropriate to the current role;
 - delegation and peer-session coordination rules when the corresponding tools are available.

@@ -16,6 +16,12 @@
 - Do not commit, push, publish, or deploy without explicit authorization. Use Conventional Commits when commits are requested.
 - Always use English for agent-to-agent communication.
 - Default to English for files you create or edit and for standalone artifacts delivered without a file, regardless of the request’s language. Honor a language explicitly requested for the work; otherwise switch only if project rules, the text being edited, comparable files, or a locale marker establish another language for it. Discussion and status updates may follow the conversation language.
+- Keep each paragraph in plans, reports, and documentation focused on one point.
+  Start a new paragraph or list item when the point changes.
+- Where the format and project style allow, start each sentence on a new source line.
+  Break long sentences at natural clause boundaries.
+  Apply this only to prose you write or revise in those documents.
+  Preserve verbatim quotations, code, URLs, tables, and intentional line breaks.
 
 ## Task working files
 
