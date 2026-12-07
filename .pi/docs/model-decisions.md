@@ -234,3 +234,9 @@ Verification is limited to source, catalog and file inspection under the local p
 **Status:** Operator-approved and applied. Restore `defaultThinkingLevel` to `xhigh` for the main startup profile. Keep `openai-codex/gpt-6.2-sol`, the working model list, and all subagent profiles unchanged.
 
 **Practical basis:** After changing the default to `high`, the operator reported a sharp drop in the quality of ordinary work and found `high` unsuitable as the main default. The small MyPriors aggregate gap motivated trying `high`, but it was not a reliable basis for keeping it in this workflow. The report supports reverting the local default; it does not isolate the cause of the degradation or establish a ranking against Luna. No automatic switching or fallback is introduced.
+
+## 2026-12-05 — Restore DeepSeek and keep MAI in reserve
+
+**Status:** Operator-approved and applied. Restore `opencode-go/deepseek-v4.1-flash` / `high` as the `second-opinion` default after the temporary switch to GitHub Copilot.
+
+**Reserve:** Keep `github-copilot/mai-code-2-flash` / `high` as a manual alternative when provider allowances make switching useful. This is a resource choice, not a quality ranking. The [role guide](pi-subagents.md#independent-second-opinion) describes how to switch. The settings change only the role's model field; thinking, tool permissions, `enabledModels`, and other roles stay unchanged. No automatic fallback is configured.
