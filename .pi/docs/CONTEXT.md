@@ -23,10 +23,10 @@ The configuration guides define the selected settings, their effects and why the
 | [pi-aft-bash-activity repository](https://github.com/chpock/pi-aft-bash-activity) | Using or integrating AFT background-task tracking in Pi | Pi package, activity event, polling policy, and optional Herdr integration | Local bridge setup and Herdr transport |
 | [extensions/aft-bash-activity-herdr-bridge.md](extensions/aft-bash-activity-herdr-bridge.md) | Setting up the local Herdr bridge or diagnosing premature done notifications | Local bridge setup, event mapping, and consumer requirements | AFT tracking rules and Herdr transport |
 | [model-selection.md](model-selection.md) | Revisiting models/providers or creating a dated assessment | Task-based model tiers, capability/depth requirements, source-based selection/refresh procedure, relative-consumption method, report contract and cross-harness practice evidence | Concrete settings; current model-comparison results |
-| [models-YYYY-MM-DD.md](models-2026-11-18.md) | Comparing models using evidence available on that date | Public model capabilities, lifecycle, reasoning support, relative resource weights, abstract-profile fit and sources | Local configuration, role assignments, settings proposals, research methodology and process histories |
+| [models-YYYY-MM-DD.md](models-2026-12-12.md) | Comparing models using evidence available on that date | Public model capabilities, lifecycle, reasoning support, relative resource weights, abstract-profile fit and sources | Local configuration, role assignments, settings proposals, research methodology and process histories |
 | [model-decisions.md](model-decisions.md) | Understanding why model/thinking choices changed over time | Dated decisions, practical observations, motivations, accepted trade-offs and approval/application status | Full configuration details; reusable selection method; published model-comparison reports |
 
-**Current assessment:** [models-2026-11-18.md](models-2026-11-18.md), focused on the Astra/Sol successor generation. [models-2026-10-17.md](models-2026-10-17.md) remains the earlier broader comparison.
+**Current assessment:** [models-2026-12-12.md](models-2026-12-12.md), focused on Astra 6.3. The [November Astra/Sol comparison](models-2026-11-18.md) and [October assessment](models-2026-10-17.md) retain earlier evidence.
 
 For each settings topic, keep the selected value/fragment, motivation, owning file/precedence, omission behavior, trade-offs and relevant functional checks together.
 

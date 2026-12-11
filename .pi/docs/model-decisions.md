@@ -2,7 +2,7 @@
 
 This journal records why model and reasoning choices change over time. Each dated decision separates practical observations, interpretation, the accepted choice and its trade-offs. Later decisions supersede earlier ones explicitly rather than rewriting their rationale.
 
-The [selection guide](model-selection.md) owns the reusable method; [dated assessments](models-2026-11-18.md) own published model evidence. [Shared settings](settings.md) and [subagent configuration](pi-subagents.md) own configuration details. A decision's approval does not mean its runtime settings have been applied.
+The [selection guide](model-selection.md) owns the reusable method and links to the current assessment. Dated assessments own published model evidence. [Shared settings](settings.md) and [subagent configuration](pi-subagents.md) own configuration details. A decision's approval does not mean its runtime settings have been applied.
 
 ## 2026-10-31 — More reasoning for execution; Sol for routine review
 
@@ -187,7 +187,7 @@ The [consultant policy guide](agents-md/consultant.md) explains authorization an
 
 **Status:** Operator-authorized and applied to `agent/settings.json` and the configuration guides on 2026-11-18. This changes the defaults for new sessions and role launches after configuration refresh, not existing sessions' recorded models or already-running children.
 
-**Later decisions:** The [2026-11-29 decision](#2026-11-29--high-thinking-by-default-for-sol-62) changed the main thinking default to `high`; the [2026-11-30 decision](#2026-11-30--restore-xhigh-for-sol-62) restored `xhigh`. The model and subagent assignments from this migration remain in place.
+**Later decisions:** The [2026-11-29 decision](#2026-11-29--high-thinking-by-default-for-sol-62) changed the main thinking default to `high`; the [2026-11-30 decision](#2026-11-30--restore-xhigh-for-sol-62) restored `xhigh`. The [2026-12-12 decision](#2026-12-12--astra-63-successor) supersedes the Astra generation only.
 
 ### Evidence and selection framework
 
@@ -240,3 +240,20 @@ Verification is limited to source, catalog and file inspection under the local p
 **Status:** Operator-approved and applied. Restore `opencode-go/deepseek-v4.1-flash` / `high` as the `second-opinion` default after the temporary switch to GitHub Copilot.
 
 **Reserve:** Keep `github-copilot/mai-code-2-flash` / `high` as a manual alternative when provider allowances make switching useful. This is a resource choice, not a quality ranking. The [role guide](pi-subagents.md#independent-second-opinion) describes how to switch. The settings change only the role's model field; thinking, tool permissions, `enabledModels`, and other roles stay unchanged. No automatic fallback is configured.
+
+## 2026-12-12 — Astra 6.3 successor
+
+**Status:** Operator-authorized and applied. Replace `openai-codex/gpt-6.2-astra` with `openai-codex/gpt-6.3-astra` in the working list and for `oracle`, `researcher` and `evidence-auditor`, keeping `high`.
+Use Astra 6.3 / `high` for the existing, individually justified critical-review override.
+Main Sol 6.2 / `xhigh`, routine reviewer `inherit` / `max`, all other role assignments, tools and context settings stay unchanged.
+
+**Basis and trade-offs:** The [December assessment](models-2026-12-12.md) supports Astra 6.3 for demanding diagnosis and research at unchanged Standard token-credit rates versus Astra 6.2.
+It does not measure review recall at matched `high` or predict consumption on this account.
+Keep `high`: neither the release's `medium` results nor the API guide's `xhigh` recommendation for some research tasks warrants changing the established effort as part of the successor migration.
+Scope and verification requirements stay in force; OpenAI reports that the new model sometimes goes beyond the requested scope more often than its predecessor.
+
+**Compatibility:** Pi 1.10.0's bundled Codex model record maps `high` to `high` and retains text/image input, a 272,000-token context, 128,000 maximum output tokens and the existing deferred-Web capability flags.
+The signed-in account's Codex catalog listed the exact Astra 6.3 model and `high` on 2026-12-12 with client version 0.177.3, but not with 0.169.0.
+Catalog availability is not proof of a successful inference or future quota.
+No model request, configuration test, new service tier, persistent reasoning or automatic fallback is part of the change.
+The previous Astra ID is removed only from the working selection; retained children keep their launch profile.

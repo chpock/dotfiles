@@ -42,7 +42,7 @@
   "enableInstallTelemetry": false,
   "enableAnalytics": false,
   "enabledModels": [
-    "openai-codex/gpt-6.2-astra",
+    "openai-codex/gpt-6.3-astra",
     "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6-luna",
     "github-copilot/claude-opus-5.5",
@@ -315,7 +315,7 @@
         ]
       },
       "oracle": {
-        "model": "openai-codex/gpt-6.2-astra",
+        "model": "openai-codex/gpt-6.3-astra",
         "thinking": "high",
         "inheritGlobalContext": true,
         "inheritSkills": false,
@@ -360,7 +360,7 @@
         ]
       },
       "researcher": {
-        "model": "openai-codex/gpt-6.2-astra",
+        "model": "openai-codex/gpt-6.3-astra",
         "thinking": "high",
         "inheritGlobalContext": true,
         "inheritSkills": false,
@@ -397,7 +397,7 @@
         ]
       },
       "evidence-auditor": {
-        "model": "openai-codex/gpt-6.2-astra",
+        "model": "openai-codex/gpt-6.3-astra",
         "thinking": "high",
         "inheritGlobalContext": true,
         "inheritSkills": false,
