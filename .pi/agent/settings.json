@@ -19,7 +19,8 @@
     "npm:@tmustier/pi-usage-extension",
     "/w/projects/pi-toolview",
     "npm:@cortexkit/pi-anthropic-auth@2.4.10",
-    "npm:pi-aft-bash-activity"
+    "npm:pi-aft-bash-activity",
+    "npm:@cortexkit/pi-openai-auth"
   ],
   "skills": [
     "-/home/kot/.agents/skills/codebase-exploration/SKILL.md",
@@ -45,22 +46,25 @@
     "openai-codex/gpt-6.3-astra",
     "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6-luna",
+    "github-copilot/gpt-6.2-sol",
+    "github-copilot/gpt-6-luna",
+    "github-copilot/gpt-5.3-codex",
     "github-copilot/claude-opus-5.5",
     "github-copilot/claude-sonnet-5.5",
     "github-copilot/claude-haiku-5.5",
     "anthropic/claude-opus-5-5",
     "anthropic/claude-sonnet-5-5",
     "anthropic/claude-haiku-5-5",
-    "opencode-go/deepseek-v4.1-flash",
     "anthropic/claude-fable-5"
   ],
   "subagents": {
-    "defaultExtensions": [
-      "~/.pi/agent/npm/node_modules/@cortexkit/aft-pi/dist/index.js",
-      "~/.pi/agent/npm/node_modules/@cortexkit/pi-magic-context/dist/index.js"
-    ],
+    "defaultExtensions": [],
     "defaultSubagentOnlyExtensions": [
-      "~/.pi/agent/npm/node_modules/pi-mcp-adapter/index.ts"
+      "~/.pi/agent/npm/node_modules/@cortexkit/aft-pi/dist/index.js",
+      "~/.pi/agent/npm/node_modules/@cortexkit/pi-magic-context/dist/index.js",
+      "~/.pi/agent/npm/node_modules/pi-mcp-adapter/index.ts",
+      "~/.pi/agent/npm/node_modules/@cortexkit/pi-openai-auth/dist/index.js",
+      "~/.pi/agent/npm/node_modules/@cortexkit/pi-anthropic-auth/dist/index.js"
     ],
     "agentOverrides": {
       "codex-exec": {
@@ -228,7 +232,7 @@
         ]
       },
       "second-opinion": {
-        "model": "opencode-go/deepseek-v4.1-flash",
+        "model": "github-copilot/mai-code-2-flash",
         "thinking": "high",
         "advertise": false,
         "acceptanceRole": "read-only",
@@ -242,8 +246,6 @@
           "ck-repowise"
         ],
         "extensions": [
-          "~/.pi/agent/npm/node_modules/@cortexkit/aft-pi/dist/index.js",
-          "~/.pi/agent/npm/node_modules/@cortexkit/pi-magic-context/dist/index.js",
           "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js"
         ],
         "tools": [
@@ -284,10 +286,7 @@
           "ck-repowise"
         ],
         "extensions": [
-          "~/.pi/agent/npm/node_modules/@cortexkit/aft-pi/dist/index.js",
-          "~/.pi/agent/npm/node_modules/@cortexkit/pi-magic-context/dist/index.js",
-          "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js",
-          "~/.pi/agent/npm/node_modules/@cortexkit/pi-anthropic-auth/dist/index.js"
+          "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js"
         ],
         "tools": [
           "read",
@@ -325,8 +324,6 @@
           "ck-repowise"
         ],
         "extensions": [
-          "~/.pi/agent/npm/node_modules/@cortexkit/aft-pi/dist/index.js",
-          "~/.pi/agent/npm/node_modules/@cortexkit/pi-magic-context/dist/index.js",
           "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js"
         ],
         "tools": [
@@ -366,8 +363,6 @@
           "ck-repowise"
         ],
         "extensions": [
-          "~/.pi/agent/npm/node_modules/@cortexkit/aft-pi/dist/index.js",
-          "~/.pi/agent/npm/node_modules/@cortexkit/pi-magic-context/dist/index.js",
           "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js"
         ],
         "tools": [
@@ -403,8 +398,6 @@
           "ck-repowise"
         ],
         "extensions": [
-          "~/.pi/agent/npm/node_modules/@cortexkit/aft-pi/dist/index.js",
-          "~/.pi/agent/npm/node_modules/@cortexkit/pi-magic-context/dist/index.js",
           "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js"
         ],
         "tools": [
@@ -439,7 +432,7 @@
     "-builtin:codemode"
   ],
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",

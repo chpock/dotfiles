@@ -91,5 +91,8 @@
 /.pi/agent/pi-web-access/last-seen-version.json
 # These files are from @cortexkit/pi-anthropic-auth
 /.pi/agent/anthropic-auth-*.json
+# These files are from @cortexkit/pi-openai-auth
+/.pi/agent/openai-auth-vault/
+/.pi/agent/pi-openai-auth.log
 
 

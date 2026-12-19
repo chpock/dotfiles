@@ -2,6 +2,44 @@
 
 This document explains delegation and subagent-use policies, the problems they address, and their rationale. The authoritative instructions are in the global [`AGENTS.md`, Delegation](../../agent/AGENTS.md#delegation); this document is not an additional mandatory instruction source. Runtime configuration belongs in the [pi-subagents configuration guide](../pi-subagents.md).
 
+## Stages in long delegations
+
+A child can finish one part of a long assignment and spend the rest of the run trying to start the next.
+If the parent receives only a final report, it may miss the chance to correct a mistaken assumption between stages.
+
+The [delegation rule](../../agent/AGENTS.md#delegation) puts each boundary where the parent can verify a result independently.
+For example, a child can return a reproducible failure before starting a repair.
+The parent can check that the failure matches the reported problem before the child spends time fixing it.
+
+Each return costs a handoff, but it lets the parent check the evidence while it can still change the next step.
+The parent continues authorized work without waiting for the operator to approve each stage.
+These boundaries do not detect a stalled child within a stage.
+
+### Why a status update is not a stage result
+
+In **pi-subagents 0.90.0**, `contact_supervisor(reason: "progress_update")` reports status without asking for a reply.
+`delivered: true` means the child queued the update, not that the parent model received or acknowledged it.
+The [supervisor channel](../../agent/npm/node_modules/pi-subagents/src/intercom/native-supervisor-channel.js) removes these requests without starting a parent turn.
+The [background runner](../../agent/npm/node_modules/pi-subagents/src/runs/background/subagent-runner.js) takes the progress text from the tool call and updates the run status after the call succeeds.
+More frequent updates therefore cannot substitute for returning the result.
+
+## Research permission and clarification
+
+This [rule](../../agent/AGENTS.md#delegation) applies to subagents on assignments of any length.
+The child asks its supervisor for permission before conducting research the assignment did not explicitly request.
+The parent may already have the answer or may have ruled out that approach.
+The child cannot tell which from the assignment alone.
+
+For example, an assignment to trace a regression through version history already authorizes that research.
+If a child assigned to reproduce a failure wants to investigate version history as a separate step, it asks first.
+
+If following the instructions leads to an error or an unexpected result, the child asks for clarification.
+The parent may be able to correct an instruction or supply missing information immediately.
+There is no requirement to try a fix or reproduce the error again before asking.
+
+An extra question can interrupt the parent and delay the child.
+The operator accepts that cost to avoid spending time and tokens on unnecessary or unauthorized work.
+
 ## Run timeouts and continuation
 
 ### Problem and motivation

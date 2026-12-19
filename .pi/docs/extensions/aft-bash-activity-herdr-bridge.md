@@ -4,7 +4,9 @@
 
 ## Setup
 
-Pi discovers the bridge in `~/.pi/agent/extensions/`. It does nothing outside Herdr. The separate tracker is loaded from `/w/projects/pi-aft-bash-activity` through the [`packages` setting](../settings.md#package-selection); Pi uses the checkout directly.
+Pi loads the tracker from the installed npm package via `npm:pi-aft-bash-activity` in the [`packages` setting](../settings.md#package-selection).
+Pi discovers the separate local bridge in `~/.pi/agent/extensions/`.
+The tracker monitors background AFT Bash tasks; the bridge forwards its activity events to the local Herdr integration and does nothing outside Herdr.
 
 After changing either extension, start a new Pi session in Herdr or run `/reload` once current work finishes. Keep only one tracker and one bridge loaded. Keep the Herdr consumer as a user extension and the tracker as a package: in Pi 1.6.1, that order gives the consumer its shutdown event before the tracker emits a final release.
 

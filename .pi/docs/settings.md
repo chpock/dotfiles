@@ -123,8 +123,11 @@ The provider uses `openai-codex-responses`; product access still depends on the 
 `enabledModels` is an explicit working selection, not the complete catalog:
 
 - `openai-codex`: **Astra 6.3, Sol 6.2 and Luna 6**. The [2026-12-12 decision](model-decisions.md#2026-12-12--astra-63-successor) replaces Astra 6.2 without changing the main or Luna profiles. The child assignments are documented in the role guide.
-- `opencode-go`: **only `deepseek-v4.1-flash`**. The operator does not intend to use the other models from this provider. In the [Go-plan usage-limits table](https://opencode.ai/v2/docs/console/go/#usage-limits), checked **2026-11-04**, DeepSeek V4.1 Flash is the only model listed with a **$100 Monthly limit**, for both Peak and Off-Peak usage. This is the Go plan, not Go Plus or Go Teams. The [decision journal](model-decisions.md#2026-11-04--deepseek-flash-only-for-opencode-go) records the replacement of the former $60-based selection.
+- OpenCode is no longer used for model routing. The [retirement decision](model-decisions.md#2026-12-16--retire-opencode-and-move-second-opinion-to-copilot) removes its entry from the working list and its stored OpenCode Go credential from Pi. This does not remove the built-in provider from Pi or revoke the key at OpenCode.
+- `github-copilot`: **GPT-6.2 Sol, GPT-6 Luna and GPT-5.3-Codex** are also in the working list.
+  The Sol and Luna entries through Copilot are separate from the entries through OpenAI Codex.
 - `github-copilot` and `anthropic`: Claude Opus/Sonnet/Haiku 5.5 through each provider. As of **2026-11-04**, these are selected as the latest generation in each retained class with favorable published pricing relative to preceding same-class versions. The [Claude 5.5 decision](model-decisions.md#2026-11-04--claude-55-for-anthropic-and-copilot) records the comparison, including Sonnet's lower cache-read rate rather than lower base input/output prices versus Sonnet 5. These are distinct connection/authentication paths, not interchangeable model IDs or identical subscription accounting. Anthropic also has a separate `claude-fable-5` working-list entry; the 5.5 comparison concerns only Opus, Sonnet and Haiku.
+- Copilot MAI Code 2 Flash is pinned to [`second-opinion`](pi-subagents.md#independent-second-opinion) only; it is not a main-session cycling entry.
 
 Selected merge fragment:
 
@@ -134,21 +137,23 @@ Selected merge fragment:
     "openai-codex/gpt-6.3-astra",
     "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6-luna",
+    "github-copilot/gpt-6.2-sol",
+    "github-copilot/gpt-6-luna",
+    "github-copilot/gpt-5.3-codex",
     "github-copilot/claude-opus-5.5",
     "github-copilot/claude-sonnet-5.5",
     "github-copilot/claude-haiku-5.5",
     "anthropic/claude-opus-5-5",
     "anthropic/claude-sonnet-5-5",
     "anthropic/claude-haiku-5-5",
-    "opencode-go/deepseek-v4.1-flash",
     "anthropic/claude-fable-5"
   ]
 }
 ```
 
-This is an explicit model choice, not a rule to add every future model with the same allowance. Recheck the plan/limit when changing this list; the dollar amount is the provider's allowance unit, not the subscription price, a locally configured spending cap or an OpenAI API-price comparison. It does not establish equal token rates or request capacity across models.
-
-Pi uses `enabledModels` for startup selection and model cycling; `/model` can switch between scoped and all available models. Explicit model selection, launch overrides and child settings are not a provider-side spending barrier. Without a nonempty scope, cycling can use all available models. Likewise, OpenCode's separate **Extra Usage** console option can permit pay-as-you-go fallback after an allowance is exhausted; this file neither enables nor disables it.
+Pi uses `enabledModels` for startup selection and model cycling; `/model` can switch between scoped and all available models.
+Without a nonempty scope, cycling can use all available models.
+The working list does not block explicit model selection, revoke credentials or set a provider-side spending limit.
 
 ## Package selection
 
@@ -158,7 +163,7 @@ Pi uses `enabledModels` for startup selection and model cycling; `/model` can sw
 | --- | --- |
 | `npm:@cortexkit/pi-magic-context` | Long-lived conversation/context management, retrievable history and project memory instead of repeatedly reconstructing old decisions. Its background-agent and retention settings live in the separate CortexKit configuration. |
 | `npm:@cortexkit/aft-pi` | Indexed/structural source navigation, guarded file operations and managed shell execution. Reuse one tool integration rather than reconstructing these operations with shell commands. AFT's own switches live outside this file. |
-| `/w/projects/pi-aft-bash-activity` | Track background AFT Bash tasks from the local checkout. See the [Herdr bridge](extensions/aft-bash-activity-herdr-bridge.md) for the optional pane integration. |
+| `npm:pi-aft-bash-activity` | Track background AFT Bash tasks and emit activity events. The optional local [Herdr bridge](extensions/aft-bash-activity-herdr-bridge.md) forwards these events to the Herdr integration. |
 | `npm:pi-hide-providers` | Hide unwanted providers/models from discovery lists, reducing selection noise beyond the working scope. Its blocklist is separate from `enabledModels`; it wraps model-runtime accessors rather than providing a billing limit. |
 | `npm:pi-web-access` | Dedicated source-linked web search and content retrieval for current external evidence. Its search providers, file precedence and browser controls are covered in [pi-web-access.md](pi-web-access.md). |
 | `npm:@juicesharp/rpiv-ask-user-question` | Structured operator decisions with selectable choices and artifact previews rather than ambiguous free-form questionnaires. |
@@ -295,7 +300,6 @@ Follow the [configuration maintenance policy](#configuration-maintenance-policy)
 
 - Shared settings/omission behavior and models: Pi 1.3.0 `docs/{settings,configuration,models,packages,themes}.md` under `~/.pi/agent/install/releases/1.3.0/node_modules/@earendil-works/pi-coding-agent/`.
 - Scope and metadata semantics: that release's `dist/{main.js,core/{settings-manager,settings-schema,agent-session}.js,modes/interactive/{interactive-mode.js,components/model-selector.js}}`.
-- Go allowance rationale and fallback behavior: [OpenCode Go usage limits](https://opencode.ai/v2/docs/console/go/#usage-limits), Go tab, checked 2026-11-04; [usage beyond limits](https://opencode.ai/v2/docs/console/go/#usage-beyond-limits).
 - Package capabilities: installed package READMEs under `~/.pi/agent/npm/node_modules/` and the [local toolview README](../../../../w/projects/pi-toolview/README.md). Theme design and renderer references: [themes/README.md](../agent/themes/README.md).
 - MCP setup: `docs/settings.md`, `docs/packages.md`, `docs/mcp.md`, and `docs/extensions.md` under the Pi 1.2.0 release's `@earendil-works/pi-coding-agent/` directory.
 - [Current model evidence](models-2026-12-12.md); [child configuration](pi-subagents.md); [model-selection method](model-selection.md).

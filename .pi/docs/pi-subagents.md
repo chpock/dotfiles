@@ -12,11 +12,11 @@ Model/thinking semantics are based on **Pi 1.3.0** and **pi-subagents 0.78.0**; 
 | --- | --- |
 | [`~/.pi/agent/settings.json`](../agent/settings.json), `packages` | Loads `npm:pi-subagents` in the parent. |
 | [`~/.pi/agent/extensions/subagent/config.json`](../agent/extensions/subagent/config.json) | Owns extension display preferences and schedule availability, separately from Pi settings and role overrides. |
-| [`~/.pi/agent/settings.json`](../agent/settings.json), `subagents.defaultExtensions` | Sets the base child-provider list for roles without their own `extensions`. |
-| [`~/.pi/agent/settings.json`](../agent/settings.json), `subagents.defaultSubagentOnlyExtensions` | Supplies the common child-only MCP adapter for roles without their own child-only list. |
+| [`~/.pi/agent/settings.json`](../agent/settings.json), `subagents.defaultExtensions` | Disables automatic Pi extension discovery for roles without their own `extensions`. |
+| [`~/.pi/agent/settings.json`](../agent/settings.json), `subagents.defaultSubagentOnlyExtensions` | Supplies AFT, Magic Context, the MCP adapter, and the CortexKit OpenAI and Anthropic providers to native roles without their own child-only list. |
 | [`~/.pi/agent/settings.json`](../agent/settings.json), `subagents.agentOverrides` | Owns local role differences: models/thinking, context inheritance, tools, extensions, and skills. |
 | `~/.pi/agent/npm/node_modules/pi-subagents/agents/` | Upstream builtin prompts and defaults; do not copy them merely to change individual settings. |
-| [`~/.pi/agent/agents/second-opinion.md`](../agent/agents/second-opinion.md) | Custom role identity and advisory prompt. Its role-specific model, context, tools, base provider and skills are owned by `subagents.agentOverrides.second-opinion` in settings; common child-provider defaults are inherited. |
+| [`~/.pi/agent/agents/second-opinion.md`](../agent/agents/second-opinion.md) | Custom role identity and advisory prompt. Its role-specific model, context, tools, Web extension and skills are owned by `subagents.agentOverrides.second-opinion` in settings; common child extensions are inherited. |
 | [`~/.pi/agent/agents/consultant.md`](../agent/agents/consultant.md) | Custom consultation identity and advisory prompt. Operational settings belong to `subagents.agentOverrides.consultant`; authorization and continuation policy belong to the primary APPEND. |
 | Each selected skill's `SKILL.md` | Owns that skill's instructions; do not duplicate them here or in role prompts. |
 
@@ -28,11 +28,21 @@ These are user-level settings across projects. Project definitions/settings and 
 
 **AFT and Magic Context are required for every enabled native subagent, including new and custom roles.** Each role must load both providers and permit the inspection/context tools in [Base](#selected-file-shell-and-research-tools). This shared baseline provides indexed source inspection and project/history retrieval without a role-specific capability gap. Read-only roles gain inspection and own-session context management, not source-edit or shared-memory-writing authority.
 
-- `subagents.defaultExtensions` loads AFT and Magic Context from their installed package entry points. This explicit list avoids ambient parent-extension discovery; it is not an additive list of every parent package.
-- `subagents.defaultSubagentOnlyExtensions` supplies the MCP adapter as a common child-only addition to the selected base providers. A role's own `subagentOnlyExtensions` replaces this default rather than merging with it; it does not replace the separate `extensions` list.
-- `oracle`, `researcher`, `evidence-auditor`, `second-opinion` and `consultant` have explicit `extensions` lists containing the same two providers plus `pi-web-access`; consultant also loads its Anthropic provider. Omitting those role lists would fall back to the base list, which does not supply their required web tools or consultant's authentication provider. All five roles permit the four operational Web tools. `second-opinion` and `consultant` omit the activation helper under their [DeepSeek](#deepseek-exception-for-second-opinion) and [Sonnet/CortexKit](#sonnetcortexkit-exception-for-consultant) exceptions.
+- `subagents.defaultExtensions` is `[]`, so roles without their own `extensions` do not automatically load normal Pi extensions in background runs.
+  In pi-subagents 0.90.0 the empty list produces a launch warning, even when the shared child-only list supplies the required extensions.
+- `subagents.defaultSubagentOnlyExtensions` holds the installed entry points for AFT, Magic Context, `pi-mcp-adapter`, `@cortexkit/pi-openai-auth`, and `@cortexkit/pi-anthropic-auth`.
+  This list is added to the role's `extensions` list.
+  A role's own `subagentOnlyExtensions` replaces the shared list rather than merging with it.
+  OpenAI and Anthropic providers are shared so switching a role's model between them and Pi's built-in GitHub Copilot provider does not require editing the role's extension list.
+  OpenAI Auth lets local children using `openai-codex` use the same Pi Claustrum enrollment as the parent.
+  Loading the providers does not select a model, grant tools, or authorize use of a restricted model.
+- `oracle`, `researcher`, `evidence-auditor`, `second-opinion` and `consultant` list `pi-web-access` in their role-specific `extensions`.
+  All five roles permit the four operational Web tools.
+  `second-opinion` and `consultant` omit the activation helper under their [MAI/Copilot](#maicopilot-exception-for-second-opinion) and [Sonnet/CortexKit](#sonnetcortexkit-exception-for-consultant) exceptions.
 - All configured native roles retain project and global instructions through `inheritProjectContext: true` and `inheritGlobalContext: true`. Builtin project-context defaults are retained; local settings select global inheritance and explicitly configure both flags for the custom roles. Without global inheritance, global instructions are excluded by default. Skill inheritance is controlled separately below.
-- A role-specific `extensions` list replaces the base provider list; it must retain AFT and Magic Context when adding other providers. The child-only MCP adapter is additive to that selected list. Likewise, replacement `tools` lists must retain Base, including for inspection-only roles.
+- A role-specific `extensions` list replaces `defaultExtensions`, not `defaultSubagentOnlyExtensions`.
+  Verify that any replacement child-only list still supplies the mandatory AFT and Magic Context baseline.
+  Likewise, replacement `tools` lists must retain Base, including for inspection-only roles.
 - Role `tools` lists are explicit allowlists. A listed extension tool needs its provider loaded; loading a provider alone does not grant every tool it registers. Preserve existing inspection/execution boundaries when adding a capability. A read-only research task can still return an assigned report; it does not authorize source edits.
 
 The native child diagnoses missing declared tools at startup. Treat a missing provider/tool or failed inspection call as a setup failure, not a successful native-tool fallback; report it rather than accepting degraded capability. Verify registration and successful calls, not just allowlists. These settings do not introduce unconditional provider injection or remove native override mechanisms.
@@ -85,7 +95,7 @@ Select roles by the [task-based model tiers](model-selection.md#task-based-model
 | `oracle` | `openai-codex/gpt-6.3-astra` / `high` | Bounded consequential diagnosis and reconciliation of decisions. |
 | `researcher` | Astra 6.3/high for consequential or conflicting analysis; Sol 6.2/medium for explicitly bounded routine synthesis | Match assignment scope, not token price alone; retain source verification by the parent. |
 | `evidence-auditor` | `openai-codex/gpt-6.3-astra` / `high` | Independent verification of decision-critical claims. |
-| `second-opinion` | `opencode-go/deepseek-v4.1-flash` / `high` | Additional scrutiny across any domain, with parent verification. See the [manual reserve model](#independent-second-opinion) and the [thinking decision](model-decisions.md#2026-11-13--high-thinking-for-second-opinions). |
+| `second-opinion` | `github-copilot/mai-code-2-flash` / `high` | Additional scrutiny across any domain, with parent verification. See the [provider change](model-decisions.md#2026-12-16--retire-opencode-and-move-second-opinion-to-copilot) and the [thinking decision](model-decisions.md#2026-11-13--high-thinking-for-second-opinions). |
 | `consultant` | `anthropic/claude-sonnet-5-5` / `medium` | Operator-authorized expert perspective using a limited subscription resource, with continuing consultation on related questions. The [model decision](model-decisions.md#2026-11-14--operator-authorized-sonnet-consultant) records the choice without claiming measured superiority or savings. |
 
 For completeness-sensitive critical reviews, use an individually justified `openai-codex/gpt-6.3-astra:high` launch override. Do not automatically repeat every Sol review with Astra. Reviewer remains fresh and independently reads current evidence; using the same model as the author may leave shared blind spots.
@@ -128,9 +138,13 @@ The [primary profile](../agent/APPEND_SYSTEM.md#independent-second-opinion) owns
 
 The role uses fresh context, retained shared instructions and no ambient skill inheritance. Its selected catalog contains `codebase-design` and `ck-repowise`. The latter supplies activity-selected cases rather than separately assigned vendor workflows. Bodies load only for matching tasks; unrelated questions continue to use its general advisory method. The parent supplies the question, approved decisions, constraints, evidence anchors and current rationale; fresh context does not reconstruct omitted history. Its explicit tools allow AFT-backed file/structural inspection, Magic Context retrieval and own-session reduction, web research/source inspection, the common MCP gateway and supervisor questions, without shell, file-edit or delegation tools. MCP access does not authorize mutating services or index creation/updates. `acceptanceRole: read-only` declares acceptance behavior; the tool allowlist supplies the capability boundary. Neither is an operating-system sandbox, and framework artifacts or web caches can still be written by the runtime. Return findings in the final response for managed persistence rather than granting a write tool for reports.
 
-The role-specific operational configuration is owned by `subagents.agentOverrides.second-opinion` in [`agent/settings.json`](../agent/settings.json): model/thinking, advertisement, acceptance role, prompt mode, project/global/skill inheritance, default context, selected skills, base provider and tools. The common MCP provider is inherited from `subagents.defaultSubagentOnlyExtensions`. These fields are not duplicated in the Markdown definition; that file supplies only its name, description and prompt body. The custom role uses the same native settings-override mechanism as the builtin roles.
+The role-specific operational configuration is owned by `subagents.agentOverrides.second-opinion` in [`agent/settings.json`](../agent/settings.json): model/thinking, advertisement, acceptance role, prompt mode, project/global/skill inheritance, default context, selected skills, the Web provider and tools.
+The common child extensions are inherited from `subagents.defaultSubagentOnlyExtensions`.
+These fields are not duplicated in the Markdown definition; that file supplies only its name, description and prompt body.
+The custom role uses the same native settings-override mechanism as the builtin roles.
 
-`opencode-go/deepseek-v4.1-flash` / `high` is the default. `github-copilot/mai-code-2-flash` / `high` is the [manual reserve](model-decisions.md#2026-12-05--restore-deepseek-and-keep-mai-in-reserve) when provider allowances make switching useful. To switch, change `subagents.agentOverrides.second-opinion.model` in `agent/settings.json` and keep `thinking: "high"`. Both choices keep the same role and [Web tool permissions](#deepseek-exception-for-second-opinion).
+`github-copilot/mai-code-2-flash` / `high` is the standing profile.
+The [provider change](model-decisions.md#2026-12-16--retire-opencode-and-move-second-opinion-to-copilot) retires OpenCode for this role, including as a fallback, and retains the [Web tool permissions](#maicopilot-exception-for-second-opinion).
 
 Ordinary launches use the role's configured model and effort, independent of the active parent provider. The primary consultation instructions specify neither. The [2026-11-13 decision](model-decisions.md#2026-11-13--high-thinking-for-second-opinions) records why the role uses `high` rather than `max`. Without the model/thinking override, the custom definition follows applicable defaults; a supported explicit launch or project override can also change the selection. No automatic fallback or recursive consultation chain is configured.
 
@@ -140,7 +154,8 @@ Ordinary launches use the role's configured model and effort, independent of the
 
 [`consultant`](../agent/agents/consultant.md) is a custom native advisory role for difficult questions and continuing discussion, not an external Claude Code process. The [primary policy](../agent/APPEND_SYSTEM.md#consultant) owns authorization and selective use; the [policy guide](agents-md/consultant.md) explains session/task grants, revocation, rationale and alternatives. Configuration approval alone does not authorize an invocation.
 
-`subagents.agentOverrides.consultant` owns all operational fields. The Markdown definition supplies only name, description and advisory prompt, as with `second-opinion`.
+`subagents.agentOverrides.consultant` owns the role-specific operational fields.
+The Markdown definition supplies only name, description and advisory prompt, as with `second-opinion`.
 
 | Selection | Effect, rationale and omission behavior |
 | --- | --- |
@@ -149,9 +164,12 @@ Ordinary launches use the role's configured model and effort, independent of the
 | Project/global inheritance enabled; ambient skill inheritance disabled | Retains shared rules and the selected advisory skill catalog without importing every parent skill. Both context flags are explicit for this custom role. |
 | `acceptanceRole: "read-only"` and Base + Diff + Web + MCP | Matches second-opinion's tool permissions. The four Web tools are active from the first request under the [Sonnet/CortexKit exception](#sonnetcortexkit-exception-for-consultant). Neither role receives shell, file-writing, shared-memory-writing or nested-delegation tools. The acceptance label alone does not restrict tools. Findings return through the response for runtime persistence. |
 | `advertise: false` | Keeps this opt-in resource out of the extra parent-prompt agent catalog; the primary instruction names it and native discovery can still find it. False is also the native default. Advertisement is not a launch guard. |
-| AFT, Magic Context, Web and Anthropic provider in `extensions` | Preserves the mandatory baseline while explicitly loading the installed subscription provider in isolated background children. The MCP adapter remains inherited through the separate shared child-only default. |
+| Web extension in `extensions` | Loads Web in isolated background children. The [shared child extension list](#shared-child-configuration) supplies Anthropic authentication, AFT, Magic Context, and the MCP adapter. |
 
-The additional provider entry point is `~/.pi/agent/npm/node_modules/@cortexkit/pi-anthropic-auth/dist/index.js`. Its installed implementation registers `anthropic`, its model catalog, native account access and streaming path. A role's explicit extension list disables ambient discovery; the parent's package declaration or a qualified model name alone does not load this provider into an isolated background child. This selection reuses the existing provider and account configuration; it does not install another authentication mechanism or prove that an account can currently serve a request. Revisit the [Web loader exception](#sonnetcortexkit-exception-for-consultant) if the effective model or provider changes.
+The shared `@cortexkit/pi-anthropic-auth` extension registers `anthropic`, its model catalog, native account access and streaming path.
+The parent's package declaration or a qualified model name alone does not load this provider into an isolated background child.
+The shared extension reuses the existing provider and account configuration; it does not install another authentication mechanism or prove that an account can currently serve a request.
+Revisit the [Web loader exception](#sonnetcortexkit-exception-for-consultant) if the effective model or provider changes.
 
 No role-specific `interactive`, `memory`, timeout, keepalive or permanent enable/disable mechanism is configured. `interactive` is compatibility metadata, not an enforced mode; role `memory` is a separate notes feature. Native timeouts bound each execution rather than idle time between consultations. The parent's existing async-by-default launch policy is sufficient.
 
@@ -216,12 +234,14 @@ Pi labels are not always distinct provider efforts. In the Pi 1.10.0 bundled Cod
 
 ### Delegation and context economy
 
+The delegation guide explains [why long assignments have verifiable stages](agents-md/delegation.md#stages-in-long-delegations) and [when a child asks its supervisor for permission or clarification](agents-md/delegation.md#research-permission-and-clarification).
+
 - Delegate only for a concrete benefit: independent verification, specialization, bounded parallelism, isolation or substantial parent-context compression. Available roles do not imply a pipeline through every role. The explicit second-opinion consultation policy remains controlling.
 - Outside mandatory consultation conditions, keep quick targeted work or tightly interdependent phases in the parent when packet reconstruction, handoff and review exceed the benefit. Parallelism can reduce elapsed time without reducing total consumption.
 - Supply outcome, authority, exact target/cwd, relevant decisions and evidence anchors, acceptance/checks, output and stop/escalation rules. Do not copy a transcript when a sufficient packet exists. Fresh does not mean dropping operator/project constraints; fork is justified when history is evidence.
 - Return conclusions **and navigable evidence**: paths/ranges or URLs/passages, version/date, checks actually performed and limits. Compress bulk logs/search results, not proof. Reuse a scout's map rather than rediscovering everything; independently inspect consequential seams before accepting a change.
 - Parallelize independent reads; keep mutation ownership explicit and isolate justified concurrent writers. Children remain leaf roles under this local configuration.
-- Avoid redundant watchdog reviews, fast service tiers, provider-wide searches and broad extension/skill loading by default. Maximum effort is selected for the bounded Luna executors and routine reviewer under their recorded decisions, not as a default for every role; other uses need a concrete benefit. The additional DeepSeek opinion uses high under its separate thinking decision. Do not disable required global instructions or remove relevant capabilities just to shorten context.
+- Avoid redundant watchdog reviews, fast service tiers, provider-wide searches and broad extension/skill loading by default. Maximum effort is selected for the bounded Luna executors and routine reviewer under their recorded decisions, not as a default for every role; other uses need a concrete benefit. `second-opinion` uses `high` under its separate thinking decision. Do not disable required global instructions or remove relevant capabilities just to shorten context.
 
 ## Skills
 
@@ -333,21 +353,13 @@ Each MCP-enabled role needs two independent pieces. Skill selection is separate 
 | Setting | Effect | If missing |
 | --- | --- | --- |
 | Role `tools` includes `mcp` | Permits the proxy in the child's strict tool allowlist. | A loaded provider does not make the proxy callable by this role. |
-| Shared `defaultSubagentOnlyExtensions` includes the adapter entry point | Supplies the provider to each child whose role has no explicit child-only list, in addition to its selected base providers. | The configured base/research provider lists do not load the adapter; requesting `mcp` then fails tool-availability preflight unless another explicit child provider supplies it. Installing the package for the parent alone is insufficient. |
+| Shared `defaultSubagentOnlyExtensions` includes the adapter entry point | Supplies the adapter to each child whose role has no explicit child-only list, including roles with their own `extensions`. | Requesting `mcp` fails tool-availability preflight unless another child extension supplies it. Installing the package for the parent alone is insufficient. |
 
-Shared **addition** inside `subagents` in `~/.pi/agent/settings.json`:
-
-```json
-{
-  "defaultSubagentOnlyExtensions": [
-    "~/.pi/agent/npm/node_modules/pi-mcp-adapter/index.ts"
-  ]
-}
-```
-
-All active native roles inherit this list; the adapter path is not repeated in their overrides. Keep `mcp` in each role's existing `tools` allowlist alongside its AFT, Magic Context, web, and execution/inspection tools. This fragment is not a replacement for the complete `subagents` object. Use the installed package entry point, not a copied extension or a transient cache path.
-
-The default also applies to newly discovered native roles without their own child-only list, but does not add names to an explicit `tools` allowlist. An explicit role `subagentOnlyExtensions` list replaces the shared list, including when empty; include the adapter there if the role still needs `mcp`. A project-level `defaultSubagentOnlyExtensions` replaces the user-level default, not individual entries. These are overridable loading defaults, not unconditional injection or task authorization.
+All active native roles inherit the [shared child extension list](#shared-child-configuration); the adapter path is not repeated in role overrides.
+Keep `mcp` in each role's explicit `tools` allowlist.
+An explicit role `subagentOnlyExtensions` list or a project-level `defaultSubagentOnlyExtensions` replaces the shared user list, including when empty.
+Keep the adapter in the replacement if the role still needs `mcp`, and preserve AFT and Magic Context for every native role.
+Neither the shared list nor a replacement adds names to a role's tool allowlist.
 
 ### Selected file, shell and research tools
 
@@ -360,7 +372,7 @@ The default also applies to newly discovered native roles without their own chil
 | Write | `write` | Create authorized files or an assigned report artifact. Scout/research report permission does not authorize edits to the investigated project. |
 | Mutation | `edit`, `aft_move`, `aft_delete`, `aft_safety`, `ast_grep_replace` | Source edits, moves/deletions and structural rewrites, with recovery/checkpoints. Keep these source-mutation tools with execution roles. |
 | Web | `web_search`, `fetch_content`, `get_search_content`, `source_check` | Find external sources, inspect originals/stored passages and audit claims. Available to oracle, research/audit roles and the general second-opinion/consultant advisors. |
-| Web loader | `web_enable` | Permit deferred Web activation so unused Web definitions can stay out of the initial model context. Use alongside all four Web tools where deferred activation is supported. See the exceptions for [`second-opinion`](#deepseek-exception-for-second-opinion) and [`consultant`](#sonnetcortexkit-exception-for-consultant). The helper does not search or fetch. |
+| Web loader | `web_enable` | Permit deferred Web activation so unused Web definitions can stay out of the initial model context. Use alongside all four Web tools where deferred activation is supported. See the exceptions for [`second-opinion`](#maicopilot-exception-for-second-opinion) and [`consultant`](#sonnetcortexkit-exception-for-consultant). The helper does not search or fetch. |
 | Diff | `watchdog_diff` | Read staged/unstaged changes against HEAD captured at child launch, plus untracked file paths, without shell access. Committed ranges are unsupported. The native child runtime supplies this helper; it needs neither the full pi-subagents extension in the child nor automatic watchdog runs. |
 | MCP | `mcp` | Lazy configured-server access under the [MCP boundary](#tool-exposure-and-authority), not direct/eager server schemas. |
 
@@ -373,7 +385,7 @@ The default also applies to newly discovered native roles without their own chil
 | `oracle` | Base + Shell + Web + Web loader + MCP | Read-only diagnosis can need inspection commands and external primary evidence, but no direct source-write toolkit or autonomous implementation. |
 | `researcher` | Base + Write + Web + Web loader + MCP | Repository/external/artifact research and assigned report output, without shell or source mutation. |
 | `evidence-auditor` | Base + Web + Web loader + MCP | Independently inspect claim evidence; return findings through managed output rather than grant file writing for its own sake. |
-| `second-opinion` | Base + Diff + Web + MCP | The same source/context and Git-diff inspection as reviewer, plus web and the common gateway. Web tools are active from the first request under the [DeepSeek exception](#deepseek-exception-for-second-opinion). No shell, file mutation, shared-memory writing or mutating services. |
+| `second-opinion` | Base + Diff + Web + MCP | The same source/context and Git-diff inspection as reviewer, plus web and the common gateway. Web tools are active from the first request under the [MAI/Copilot exception](#maicopilot-exception-for-second-opinion). No shell, file mutation, shared-memory writing or mutating services. |
 | `consultant` | Base + Diff + Web + MCP | The same inspection boundary as second-opinion for operator-authorized expert advice and follow-ups, with its separate model/provider and grant policy. |
 
 The child checks that every required tool in its allowlist is registered before its first model request.
@@ -381,7 +393,10 @@ When upgrading AFT, compare tool registrations in the Pi adapter, not the tool l
 AFT 0.71 removed `aft_import`; use `edit` for import changes.
 
 Omitting `tools` would fall back to the role/runtime's selection instead of preserving this explicit boundary.
-Keep AFT/MC in `defaultExtensions` and every explicit role `extensions` list; retain Base in every role's tools. The web-enabled roles add their web provider to that baseline. Keep the adapter in the shared `defaultSubagentOnlyExtensions` with `mcp` in each role's tool allowlist, as described above. No child receives `subagent`, `todowrite`, `ctx_memory` or `ctx_note`: orchestration, task ownership and durable project decisions stay with the parent in this configuration.
+Keep AFT and Magic Context in the shared `defaultSubagentOnlyExtensions` and retain Base in every role's tools.
+Web-enabled roles add their Web extension through their own `extensions` lists.
+Keep the adapter in the shared list with `mcp` in each role's tool allowlist.
+No child receives `subagent`, `todowrite`, `ctx_memory` or `ctx_note`: orchestration, task ownership and durable project decisions stay with the parent in this configuration.
 
 ### File navigation choices
 
@@ -398,7 +413,7 @@ These choices depend on retaining the selected AFT `read` and `grep` overrides, 
 
 ### Web permissions and deferred activation
 
-All five Web-enabled roles allow `web_search`, `fetch_content`, `get_search_content` and `source_check`. `oracle`, `researcher` and `evidence-auditor` also allow `web_enable`. The [`second-opinion`](#deepseek-exception-for-second-opinion) and [Sonnet/CortexKit-backed `consultant`](#sonnetcortexkit-exception-for-consultant) omit it. These are entries in each role's complete `tools` list, not a replacement for Base or its other grants. The `pi-web-access` provider must also be loaded.
+All five Web-enabled roles allow `web_search`, `fetch_content`, `get_search_content` and `source_check`. `oracle`, `researcher` and `evidence-auditor` also allow `web_enable`. The [`second-opinion`](#maicopilot-exception-for-second-opinion) and [Sonnet/CortexKit-backed `consultant`](#sonnetcortexkit-exception-for-consultant) omit it. These are entries in each role's complete `tools` list, not a replacement for Base or its other grants. The `pi-web-access` provider must also be loaded.
 
 Two separate mechanisms explain the apparently redundant list:
 
@@ -421,9 +436,12 @@ With the four Web capabilities configured and direct tool exposure, `pi-web-acce
 
 In the Pi 1.10.0 bundled Codex catalog, `openai-codex/gpt-6.3-astra` retains `supportsAdditionalTools`, `supportsToolSearch` and `supportsMidConvoSystemMessages`, so `pi-web-access` can select deferred exposure in `"auto"` for `oracle`, `researcher` and `evidence-auditor`. Recheck effective model metadata after catalog or provider updates. If Web is needed immediately, deferred activation adds a tool call and then the four definitions anyway; reduced total usage or cost is not guaranteed.
 
-#### DeepSeek exception for second-opinion
+#### MAI/Copilot exception for second-opinion
 
-`subagents.agentOverrides.second-opinion.tools` deliberately omits `web_enable` for both DeepSeek V4.1 Flash and the MAI Code 2 Flash alternative. The Pi 1.5.2 catalog does not advertise the capabilities that `pi-web-access` 0.48.0 needs to defer tool activation in `"auto"` for either model. Without the helper in the allowlist, the extension skips its activation setup and keeps all four Web tools active from the first request. The Web provider and the other roles' grants stay unchanged; this is not a global switch to `"eager"`.
+`subagents.agentOverrides.second-opinion.tools` omits `web_enable`.
+For `github-copilot/mai-code-2-flash`, Pi's bundled catalog advertises mid-conversation system messages but neither `supportsAdditionalTools` nor `supportsToolSearch`.
+`pi-web-access` 0.48.0 requires one of those two flags for deferred activation on `openai-responses` in `"auto"`.
+Without the helper, all four Web tools are active from the first request. This is not a global switch to `"eager"`.
 
 This also avoids the failure in pi-subagents 0.89.0: its request check treats an allowed, registered but inactive `web_enable` as if it had been removed by another extension and aborts the child before the first model request ([upstream issue #3296](https://github.com/nicobailon/pi-subagents/issues/3296)). The role exception does not fix the check itself.
 
@@ -482,7 +500,7 @@ Installed files used for this configuration:
 - Skill/MCP contracts: Pi 1.2.0 `docs/skills.md` and `docs/settings.md`, under that release's `@earendil-works/pi-coding-agent/` directory.
 - Model/effort semantics: Pi 1.3.0 `README.md`, `docs/models.md`, `docs/settings.md`, and `dist/core/{model-resolver,sdk,agent-session}.js` under `~/.pi/agent/install/releases/1.3.0/node_modules/@earendil-works/pi-coding-agent/`; bundled `@earendil-works/pi-ai/dist/{models.js,providers/openai-codex.js,providers/data/openai-codex.json}`. These sources establish configuration semantics; the [dated assessment's source ledger](models-2026-12-12.md#sources) covers model evidence only.
 - pi-subagents: `docs/{agents,configuration,models,observability}.md`, `agents/*.md`, and `skills/pi-subagents/references/prompting-and-roles.md` under `~/.pi/agent/npm/node_modules/pi-subagents/` (role overrides, model/effort policy, extension loading, prompt assembly, and skills). The upstream task-based tiers supply the selected routing framework; concrete role models and exceptions follow the operator-approved decisions, not the example IDs alone.
-- Current profile resolution: Pi 1.4.0 `docs/settings.md`, `dist/core/settings-manager.js`, and bundled `@earendil-works/pi-ai/dist/{models.js,providers/data/openai-codex.json,providers/data/opencode-go.json}`; pi-subagents 0.84.0 `docs/models.md`, `src/agents/agents.js`, `src/shared/model-info.js`, and `src/runs/shared/model-resolution.js`. These establish fixed executor pins, inherited reviewer selection, per-launch exceptions, supported Luna and DeepSeek max, and distinct Sol xhigh/max mappings.
+- Profile resolution: Pi 1.4.0 `docs/settings.md`, `dist/core/settings-manager.js`, and bundled `@earendil-works/pi-ai/dist/{models.js,providers/data/openai-codex.json}`; pi-subagents 0.84.0 `docs/models.md`, `src/agents/agents.js`, `src/shared/model-info.js`, and `src/runs/shared/model-resolution.js`. These establish fixed executor pins, inherited reviewer selection, per-launch exceptions and supported Codex effort mappings. For MAI's `high` mapping and Web compatibility flags, see `providers/data/github-copilot.json` in Pi 1.10.0's bundled `pi-ai`.
 - Skill/ownership contracts: Pi 1.5.0 `docs/{settings,skills}.md` and `dist/core/{package-manager,skills}.js` under `~/.pi/agent/install/releases/1.5.0/node_modules/@earendil-works/pi-coding-agent/`; pi-subagents 0.87.0 `src/agents/{agents,skills,proactive-skills}.js`, `src/runs/shared/{child-tool-plan,child-launch-plan,effective-system-prompt,subagent-prompt-runtime}.js`, relative to its installed package root. These establish custom-role overrides and advisory recommendations. The Repowise replacement's exact main exclusions, independent child-name resolution and metadata injection additionally use Pi 1.5.2 `docs/{skills,settings,packages}.md`, `dist/core/{package-manager,resource-loader,skills}.js` and pi-subagents 0.88.1 `src/agents/skills.js`; see the [skill maintenance guide](../agent/skills/ck-repowise/README.md).
 - AFT tool registration and file navigation: AFT 0.73.0 `dist/index.js` in the installed `@cortexkit/aft-pi` package defines Pi's AFT-backed tool names and parameters.
   The [0.70.0 release notes](https://github.com/cortexkit/aft/releases/tag/v0.70.0) document single-file `aft_search` and `grep` exclusions; the [0.71.0 release notes](https://github.com/cortexkit/aft/releases/tag/v0.71.0) document the removal of `aft_import`.

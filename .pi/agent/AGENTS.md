@@ -62,6 +62,10 @@ When `subagent` or `subagents_enable` is available:
 - For trivial tasks, work directly when delegation overhead exceeds its expected benefit.
 - When delegation is requested or could materially help through independent review, specialization, parallelism, isolation, or reduced parent-context load, read the `pi-subagents` skill before deciding whether and how to delegate. Follow its guidance and select agents by their current descriptions and capabilities.
 - Supply required tool output to subagents in the task text or a readable task artifact; session-private output paths do not grant child access. Preserve complete, unchanged output when full-output inspection is required.
+- Split long delegations at independently verifiable results. Have the child return at each boundary; verify the evidence and continue authorized work without waiting for the operator.
+- As a subagent, ask your supervisor for permission before conducting research not explicitly requested in your assignment.
+  If following the assignment's instructions leads to errors or unexpected results, ask your supervisor for clarification.
+  Prefer asking for clarification over spending time and tokens on potentially unnecessary or unauthorized work.
 - A subagent run timeout alone does not mean the mechanism is broken. Check progress; if the time budget was underestimated, resume the latest eligible child with an explicit revised `timeoutMs`.
 
 ## pi-intercom

@@ -79,6 +79,8 @@ Revisit the executor choice if ordinary use reveals missed consequential gaps, r
 
 **Status:** Applied to `agent/settings.json` and the model-selection scope in [settings.md](settings.md#model-selection-scope) on 2026-11-04.
 
+**Superseded:** The [2026-12-16 decision](#2026-12-16--retire-opencode-and-move-second-opinion-to-copilot) retires OpenCode from the local configuration.
+
 ### Basis and accepted choice
 
 The operator intends to use **only DeepSeek V4.1 Flash** through `opencode-go`, motivated by its **$100 monthly included-usage allowance**. The [official usage-limits table](https://opencode.ai/v2/docs/console/go/#usage-limits), checked 2026-11-04, confirms that it is the only model with a $100 Monthly limit in the **Go** plan, with the same limit for Peak and Off-Peak usage. Go Plus and Go Teams have different allowances and are not the basis of this choice.
@@ -239,7 +241,12 @@ Verification is limited to source, catalog and file inspection under the local p
 
 **Status:** Operator-approved and applied. Restore `opencode-go/deepseek-v4.1-flash` / `high` as the `second-opinion` default after the temporary switch to GitHub Copilot.
 
-**Reserve:** Keep `github-copilot/mai-code-2-flash` / `high` as a manual alternative when provider allowances make switching useful. This is a resource choice, not a quality ranking. The [role guide](pi-subagents.md#independent-second-opinion) describes how to switch. The settings change only the role's model field; thinking, tool permissions, `enabledModels`, and other roles stay unchanged. No automatic fallback is configured.
+**Reserve:** MAI (`github-copilot/mai-code-2-flash` / `high`) remained a manual alternative when provider allowances made switching useful.
+This was a resource choice, not a quality ranking.
+Only the role's model field changed; thinking, tool permissions, `enabledModels`, and other roles stayed unchanged.
+No automatic fallback was configured.
+
+**Superseded:** The [2026-12-16 decision](#2026-12-16--retire-opencode-and-move-second-opinion-to-copilot) makes MAI the standing choice and retires OpenCode, rather than keeping a manual reserve.
 
 ## 2026-12-12 — Astra 6.3 successor
 
@@ -257,3 +264,19 @@ The signed-in account's Codex catalog listed the exact Astra 6.3 model and `high
 Catalog availability is not proof of a successful inference or future quota.
 No model request, configuration test, new service tier, persistent reasoning or automatic fallback is part of the change.
 The previous Astra ID is removed only from the working selection; retained children keep their launch profile.
+
+## 2026-12-16 — Retire OpenCode and move second-opinion to Copilot
+
+**Status:** Operator-approved and applied. Pin `second-opinion` to `github-copilot/mai-code-2-flash` / `high` on a standing basis.
+Remove the last OpenCode model from `enabledModels` and remove the stored `opencode-go` credential with Pi's native logout command.
+Do not use OpenCode for future assignments or as a reserve.
+MAI remains role-specific and is not added to main-session cycling.
+
+**Practical basis:** The operator reports frequent long delays and request failures through OpenCode Go.
+When the primary session needs a second opinion before proceeding, those delays and failures hold up the rest of the work.
+This experience motivates dropping the provider, not a claim that MAI is generally more capable or that Copilot will always respond faster.
+
+**Boundaries:** The effort, invocation policy, tools and other roles stay unchanged. There is no automatic fallback.
+The local logout does not cancel the subscription, revoke the remote key or change other clients.
+It does not rewrite retained child sessions. Start a fresh `second-opinion` rather than resuming a child recorded on OpenCode.
+The switch was checked against the Copilot OAuth account's `availableModelIds` and Pi's `high` mapping, without an inference request.
