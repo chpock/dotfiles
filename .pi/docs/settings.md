@@ -123,6 +123,8 @@ The provider uses `openai-codex-responses`; product access still depends on the 
 `enabledModels` is an explicit working selection, not the complete catalog:
 
 - `openai-codex`: **Astra 6.3, Sol 6.2 and Luna 6**. The [2026-12-12 decision](model-decisions.md#2026-12-12--astra-63-successor) replaces Astra 6.2 without changing the main or Luna profiles. The child assignments are documented in the role guide.
+- `openai`: **Astra 6.3, Sol 6.2 and Luna 6** are the only models from this provider in the working list.
+  These entries use the configured OpenAI project API key and are billed separately from the ChatGPT subscription used by `openai-codex`.
 - OpenCode is no longer used for model routing. The [retirement decision](model-decisions.md#2026-12-16--retire-opencode-and-move-second-opinion-to-copilot) removes its entry from the working list and its stored OpenCode Go credential from Pi. This does not remove the built-in provider from Pi or revoke the key at OpenCode.
 - `github-copilot`: **GPT-6.2 Sol, GPT-6 Luna and GPT-5.3-Codex** are also in the working list.
   The Sol and Luna entries through Copilot are separate from the entries through OpenAI Codex.
@@ -137,6 +139,9 @@ Selected merge fragment:
     "openai-codex/gpt-6.3-astra",
     "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6-luna",
+    "openai/gpt-6.3-astra",
+    "openai/gpt-6.2-sol",
+    "openai/gpt-6-luna",
     "github-copilot/gpt-6.2-sol",
     "github-copilot/gpt-6-luna",
     "github-copilot/gpt-5.3-codex",
