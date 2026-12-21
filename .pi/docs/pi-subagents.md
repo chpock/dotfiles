@@ -2,7 +2,18 @@
 
 This guide describes the selected pi-subagents configuration and its rationale: models/thinking, role boundaries, child providers, tools, skills and MCP access. It is a configuration reference, not a change log or deployment audit. Shared Pi defaults and MCP settings belong in [settings.md](settings.md); see [CONTEXT.md](CONTEXT.md) for document boundaries.
 
-Model/thinking semantics are based on **Pi 1.3.0** and **pi-subagents 0.78.0**; MCP contracts retain their earlier Pi 1.2.0 basis unless stated otherwise. Instruction inheritance additionally uses Pi 1.4.0 and pi-subagents 0.84.0. Skill selection, resource exclusion and custom-role settings ownership use **Pi 1.5.0** and **pi-subagents 0.87.0**. MCP provider examples specify the official npm `pi-mcp-adapter` setup. Web permission/activation semantics use **Pi 1.5.2**, **pi-subagents 0.88.1** and **pi-web-access 0.47.0**. Consultant continuation uses the same Pi/pi-subagents versions; its provider entry point is from **pi-anthropic-auth 2.4.10**. These are source-contract versions, not deployment status.
+Model/thinking semantics are based on **Pi 1.3.0** and **pi-subagents 0.78.0**; MCP contracts retain their earlier Pi 1.2.0 basis unless stated otherwise.
+Instruction inheritance additionally uses Pi 1.4.0 and pi-subagents 0.84.0.
+Skill selection, resource exclusion and custom-role settings ownership use **Pi 1.5.0** and **pi-subagents 0.87.0**.
+MCP provider examples specify the official npm `pi-mcp-adapter` setup.
+Web permission/activation semantics use **Pi 1.5.2**, **pi-subagents 0.88.1** and **pi-web-access 0.47.0**.
+The consultant's transcript and retention references use the same Pi/pi-subagents versions; its provider entry point is from **pi-anthropic-auth 2.4.10**.
+These are source-contract versions, not deployment status.
+
+The parent tool interface and examples below target [pi-subagents 0.91.0](https://github.com/nicobailon/pi-subagents/releases/tag/v0.91.0) on Pi 1.10.0.
+Use `subagent_agents` for role discovery and `subagent` for launches, including parallel `tasks`.
+Separate tools handle workflows, status, steering, continuation, stopping, waiting and replies to children.
+Pi's built-in tool search loads less common controls on demand; this configuration disables codemode, not tool search.
 
 **Shared baseline:** [main model and thinking](settings.md#default-model-and-thinking). **Model evidence:** [2026-12-12 assessment](models-2026-12-12.md). **When reviewing models or preparing another assessment:** use [model-selection.md](model-selection.md), which owns capability profiles, research rules and the report format.
 
@@ -53,7 +64,10 @@ MCP is an additional provider for all active native roles; its wiring is defined
 
 ### Instruction inheritance and primary-only text
 
-The [global `AGENTS.md`](../agent/AGENTS.md) supplies shared policy; the [operator's `APPEND_SYSTEM.md`](../agent/APPEND_SYSTEM.md) supplies the primary workflow trigger, absolute-path handoff instruction, consultation/reporting policies and scoped consultant authorization. The [design guide](agents-md/instruction-layers.md#purpose-and-selected-architecture) explains content ownership, rationale and alternatives. Effective child loading follows the inheritance and fresh/fork rules below.
+The [global `AGENTS.md`](../agent/AGENTS.md) supplies shared policy and [child responsibilities](../agent/AGENTS.md#subagent-responsibilities).
+The [primary profile](../agent/APPEND_SYSTEM.md) supplies delegation and peer coordination rules, skill triggers, absolute-path handoffs, consultation and reporting policies, and scoped consultant authorization.
+The [design guide](agents-md/instruction-layers.md#purpose-and-selected-architecture) explains content ownership, rationale and alternatives.
+Effective child loading follows the inheritance and fresh/fork rules below.
 
 - For fresh native children, `inheritProjectContext: true` permits context-file loading and `inheritGlobalContext: true` retains the global file. Disabling project-context inheritance also removes that common-file route; skill inheritance is separate.
 - The native loader explicitly supplies child append input, preventing automatic discovery of the operator's APPEND file. An append-mode child's own role prompt is not that operator file.
@@ -73,12 +87,12 @@ The user-level extension file `~/.pi/agent/extensions/subagent/config.json` cont
 }
 ```
 
-The following behavior is based on pi-subagents 0.79.0:
+In pi-subagents 0.91.0:
 
 | Setting | Effect | Motivation | If omitted |
 | --- | --- | --- | --- |
 | `fleetViewPlacement: "aboveEditor"` | Places the persistent FleetView above the input editor. | The operator prefers this location for the fleet display. | Defaults to `"belowEditor"`. |
-| `scheduledRuns.enabled: false` | Disables schedule actions and removes scheduling parameters from the model-facing `subagent` tool schema. | The operator does not use schedules; excluding their controls reduces the tool-definition content in the model's context window. | Schedules are enabled by default. |
+| `scheduledRuns.enabled: false` | Disables schedules and removes `subagent_schedule` from tool discovery. | The operator does not use schedules. | Schedules are enabled by default. |
 
 Fleet placement changes only the UI, not model context. Disabling schedules does not disable ordinary immediate or background subagent runs; saved schedules are retained but unavailable while the feature is disabled.
 
@@ -122,6 +136,22 @@ Routine research and high-consequence analytical research are different assignme
 
 The primary profile owns [operator-facing subagent contribution reporting](../agent/APPEND_SYSTEM.md#subagent-contribution-reporting). Its [explanatory guide](agents-md/subagent-contribution-reporting.md) covers preservation of alternatives, contribution attribution and reporting outcomes without changing role configuration.
 
+### Single coordinator
+
+The primary agent alone coordinates delegation, integrates results and accepts the work.
+All subagents carry out their own assignments without launching other agents.
+This applies to new roles as well as the nine configured roles.
+The primary can still run independent children in parallel or sequence dependent steps in a workflow.
+
+The 2026-12-21 decision keeps the existing role permissions and the native depth default.
+Role permissions prevent nested launches in this configuration; the depth limit alone would permit them.
+See [upstream nesting rules](https://github.com/nicobailon/pi-subagents/blob/v0.91.0/docs/workflows.md#recursion-guard).
+
+An intermediate coordinator would add another handoff for decisions and evidence.
+It could also change model selection: a reviewer inheriting from a worker would use the worker's model rather than the main session's.
+Even the narrower `worker` → `scout` option remains outside the approved scope.
+Revisit it only if recurring navigation work justifies the extra coordination and the operator approves a change.
+
 ### Worker and delegate boundaries
 
 Both roles execute their assignments directly and have the same local tools, explicit skills and MCP provider. Neither has native subagent-spawning permission. The upstream phrase about delegate's orchestration inside a parent workflow does not grant nested delegation; the parent owns routing and follow-up launches.
@@ -138,7 +168,7 @@ The [primary profile](../agent/APPEND_SYSTEM.md#independent-second-opinion) owns
 
 The role uses fresh context, retained shared instructions and no ambient skill inheritance. Its selected catalog contains `codebase-design` and `ck-repowise`. The latter supplies activity-selected cases rather than separately assigned vendor workflows. Bodies load only for matching tasks; unrelated questions continue to use its general advisory method. The parent supplies the question, approved decisions, constraints, evidence anchors and current rationale; fresh context does not reconstruct omitted history. Its explicit tools allow AFT-backed file/structural inspection, Magic Context retrieval and own-session reduction, web research/source inspection, the common MCP gateway and supervisor questions, without shell, file-edit or delegation tools. MCP access does not authorize mutating services or index creation/updates. `acceptanceRole: read-only` declares acceptance behavior; the tool allowlist supplies the capability boundary. Neither is an operating-system sandbox, and framework artifacts or web caches can still be written by the runtime. Return findings in the final response for managed persistence rather than granting a write tool for reports.
 
-The role-specific operational configuration is owned by `subagents.agentOverrides.second-opinion` in [`agent/settings.json`](../agent/settings.json): model/thinking, advertisement, acceptance role, prompt mode, project/global/skill inheritance, default context, selected skills, the Web provider and tools.
+The role-specific operational configuration is owned by `subagents.agentOverrides.second-opinion` in [`agent/settings.json`](../agent/settings.json): model/thinking, acceptance role, prompt mode, project/global/skill inheritance, default context, selected skills, the Web provider and tools.
 The common child extensions are inherited from `subagents.defaultSubagentOnlyExtensions`.
 These fields are not duplicated in the Markdown definition; that file supplies only its name, description and prompt body.
 The custom role uses the same native settings-override mechanism as the builtin roles.
@@ -148,7 +178,9 @@ The [provider change](model-decisions.md#2026-12-16--retire-opencode-and-move-se
 
 Ordinary launches use the role's configured model and effort, independent of the active parent provider. The primary consultation instructions specify neither. The [2026-11-13 decision](model-decisions.md#2026-11-13--high-thinking-for-second-opinions) records why the role uses `high` rather than `max`. Without the model/thinking override, the custom definition follows applicable defaults; a supported explicit launch or project override can also change the selection. No automatic fallback or recursive consultation chain is configured.
 
-`advertise: false` avoids an extra parent-prompt name/description entry because the primary APPEND already explicitly names the role and governs its use. This affects only automatic prompt discovery: native catalog lookup and explicit launches, the role's instructions/tools, and the primary's consultation duties are unchanged. Sessions whose project APPEND omits the policy also lack this automatic reminder of the role; advertisement itself would not restore the missing rules.
+The primary APPEND governs consultation, independently of role discovery.
+Version 0.91.0 rejects `advertise` even when false and no longer inserts a role catalog into the parent prompt.
+Listing a role through `subagent_agents` does not authorize its use.
 
 ### Operator-authorized consultant
 
@@ -163,7 +195,6 @@ The Markdown definition supplies only name, description and advisory prompt, as 
 | `defaultContext: "fresh"`, `systemPromptMode: "replace"` | Starts a new consultation from the supplied evidence and role prompt rather than copying the parent's conversation. Replace is also the native default. Fresh is an initial-context preference, not an instruction to erase a resumed transcript. |
 | Project/global inheritance enabled; ambient skill inheritance disabled | Retains shared rules and the selected advisory skill catalog without importing every parent skill. Both context flags are explicit for this custom role. |
 | `acceptanceRole: "read-only"` and Base + Diff + Web + MCP | Matches second-opinion's tool permissions. The four Web tools are active from the first request under the [Sonnet/CortexKit exception](#sonnetcortexkit-exception-for-consultant). Neither role receives shell, file-writing, shared-memory-writing or nested-delegation tools. The acceptance label alone does not restrict tools. Findings return through the response for runtime persistence. |
-| `advertise: false` | Keeps this opt-in resource out of the extra parent-prompt agent catalog; the primary instruction names it and native discovery can still find it. False is also the native default. Advertisement is not a launch guard. |
 | Web extension in `extensions` | Loads Web in isolated background children. The [shared child extension list](#shared-child-configuration) supplies Anthropic authentication, AFT, Magic Context, and the MCP adapter. |
 
 The shared `@cortexkit/pi-anthropic-auth` extension registers `anthropic`, its model catalog, native account access and streaming path.
@@ -171,27 +202,38 @@ The parent's package declaration or a qualified model name alone does not load t
 The shared extension reuses the existing provider and account configuration; it does not install another authentication mechanism or prove that an account can currently serve a request.
 Revisit the [Web loader exception](#sonnetcortexkit-exception-for-consultant) if the effective model or provider changes.
 
-No role-specific `interactive`, `memory`, timeout, keepalive or permanent enable/disable mechanism is configured. `interactive` is compatibility metadata, not an enforced mode; role `memory` is a separate notes feature. Native timeouts bound each execution rather than idle time between consultations. The parent's existing async-by-default launch policy is sufficient.
+No role-specific `interactive`, `memory`, timeout, keepalive or permanent enable/disable mechanism is configured.
+`interactive` is compatibility metadata, not an enforced mode; role `memory` is a separate notes feature.
+Without an explicit deadline, interactive background runs and resumes get a check-in every 30 minutes instead of a cutoff.
+Foreground and non-interactive runs still default to a 30-minute deadline.
 
 #### Continuing a consultation
 
-Native `resume` opens the retained child `.jsonl` and appends a new exchange. It starts a new execution, not a permanently live process, while retaining the recorded agent/model/thinking/tool contract. Initial `defaultContext: "fresh"` does not reset it. A resumed child does not silently adopt newly edited role settings; a different model/thinking selection requires a fresh consultation.
+`subagent_resume` opens the retained child `.jsonl` and appends a new exchange.
+It starts a new execution while retaining the recorded agent, model, thinking and tool contract.
+Initial `defaultContext: "fresh"` does not reset the transcript.
+A different model or thinking level requires a fresh consultation.
 
 ```javascript
 // Initial call, only inside an operator-authorized scope.
 subagent({ agent: "consultant", task: "<bounded question and evidence>", async: true })
 
 // After completion, continue the same consultation.
-subagent({
-  action: "resume",
+subagent_resume({
   id: "<latest returned run ID>",
   message: "<new facts, superseded premises, and follow-up question>"
 })
 ```
 
-Each resume returns a new run ID; it becomes the continuation target. For a still-running child, use `steer` instead. A direct run may be absent from `children.list`, which lists retained workflow children rather than every direct launch. Known direct IDs can be inspected with `status`; `resume` performs the authoritative eligibility check. Report missing history or refused continuation rather than presenting a fresh fallback as the same conversation.
+Use the new run ID returned by each resume for subsequent calls.
+For a live child, use `subagent_steer` instead.
+`subagent_status({ view: "children" })` lists retained workflow children, not all direct launches.
+Inspect a direct run with `subagent_status({ id })`; `subagent_resume` decides eligibility.
+Report missing history or refused continuation rather than presenting a fresh fallback as the same conversation.
 
-Normal completion leaves the conversation available for later continuation without consuming a live execution timeout during the pause. `stop` is terminal, not a way to park the consultant; stopped runs are not resumable. Revoking permission for an active run can therefore end its future resumability, while retained completed history does not itself grant permission for another call.
+Normal completion leaves the conversation available without a running process.
+`subagent_stop` without `interrupt: true` ends a direct child permanently.
+Revocation can therefore prevent later continuation; retained history does not grant permission for another call.
 
 Continuation depends on the owning parent-session identity, retained transcript, recovery metadata and eligible run state. Reopening the same saved parent session preserves its identity; a process restart alone is not an ownership change. The native cleanup policy has a 90-day retention window for resumable records; other protection rules can keep them longer, while supporting files under the default temporary root can disappear sooner. Neither a transcript alone nor a saved report guarantees revival, and this configuration does not relocate storage or change cleanup policy.
 
@@ -234,10 +276,13 @@ Pi labels are not always distinct provider efforts. In the Pi 1.10.0 bundled Cod
 
 ### Delegation and context economy
 
-The delegation guide explains [why long assignments have verifiable stages](agents-md/delegation.md#stages-in-long-delegations) and [when a child asks its supervisor for permission or clarification](agents-md/delegation.md#research-permission-and-clarification).
+The [delegation guide](agents-md/delegation.md#one-coordinator-two-audiences) explains the split between parent and child instructions, including [verifiable stages](agents-md/delegation.md#stages-in-long-delegations) and [supervisor questions](agents-md/delegation.md#research-permission-and-clarification).
 
-- Delegate only for a concrete benefit: independent verification, specialization, bounded parallelism, isolation or substantial parent-context compression. Available roles do not imply a pipeline through every role. The explicit second-opinion consultation policy remains controlling.
-- Outside mandatory consultation conditions, keep quick targeted work or tightly interdependent phases in the parent when packet reconstruction, handoff and review exceed the benefit. Parallelism can reduce elapsed time without reducing total consumption.
+- For optional delegation, look for a concrete benefit: independent verification, specialization, bounded parallelism, isolation or substantial parent-context savings.
+  Available roles do not imply a pipeline through every role.
+- When delegation is optional, keep quick tasks or tightly coupled phases with the parent if briefing, handoff and review cost more than they save.
+  Parallelism can reduce elapsed time without reducing total consumption.
+  This cost comparison does not override an operator request or a required consultation.
 - Supply outcome, authority, exact target/cwd, relevant decisions and evidence anchors, acceptance/checks, output and stop/escalation rules. Do not copy a transcript when a sufficient packet exists. Fresh does not mean dropping operator/project constraints; fork is justified when history is evidence.
 - Return conclusions **and navigable evidence**: paths/ranges or URLs/passages, version/date, checks actually performed and limits. Compress bulk logs/search results, not proof. Reuse a scout's map rather than rediscovering everything; independently inspect consequential seams before accepting a change.
 - Parallelize independent reads; keep mutation ownership explicit and isolate justified concurrent writers. Children remain leaf roles under this local configuration.
@@ -259,7 +304,10 @@ Newly installed skills need an assignment decision before becoming defaults. Add
 
 ### Selected skill catalog
 
-The personal `ck-testing`, `ck-task-workflow` and `ck-repowise` skills live at `~/.pi/agent/skills/<name>/SKILL.md`, Pi's user-level skill directory. The other user skills live at `~/.agents/skills/<name>/SKILL.md`. Package skills live at `~/.pi/agent/npm/node_modules/<package>/skills/<name>/SKILL.md`: `pi-subagents` supplies delegation and council skills; `pi-intercom` supplies its coordination skill.
+The personal `ck-delegation`, `ck-testing`, `ck-task-workflow` and `ck-repowise` skills live at `~/.pi/agent/skills/<name>/SKILL.md`, Pi's user-level skill directory.
+The other user skills live at `~/.agents/skills/<name>/SKILL.md`.
+Package skills live at `~/.pi/agent/npm/node_modules/<package>/skills/<name>/SKILL.md`.
+In 0.91.0, pi-subagents supplies `council-mode` and describes its delegation API through tools rather than a bundled delegation skill.
 
 | Skill | Source / automatic visibility in the main agent | Purpose |
 | --- | --- | --- |
@@ -268,11 +316,11 @@ The personal `ck-testing`, `ck-task-workflow` and `ck-repowise` skills live at `
 | `handoff` | User / manual only | Summarize the current conversation for continuation by another session. |
 | `codebase-design` | User / visible | Module/interface design, responsibility placement, testability and comparison of alternative interfaces. |
 | `ck-task-workflow` | Pi user / visible | Primary-agent coordination of task plans, roadmaps, overall progress and working-file placement. |
+| `ck-delegation` | Pi user / visible | Primary-agent method for selecting work, briefing subagents, coordinating assignments and accepting results. |
 | `ck-testing` | Pi user / visible | Design, write, modify, or review tests and validation checks. |
 | `ck-repowise` | Pi user / visible | Sole Repowise procedure owner: activity-selected cases, supported selective analysis, gateway/target handling and conditional safe index preparation; [skill instructions](../agent/skills/ck-repowise/SKILL.md) own the procedures. |
 | `writing-for-agents` | User / visible | Design agent-facing instructions, including skills and `AGENTS.md` / `CLAUDE.md`. |
 | `council-mode` | Package / visible | Parent-supervised advisor selection, bounded discussion, and decision synthesis. |
-| `pi-subagents` | Package / visible | Parent-side delegation, orchestration, and subagent management. |
 | `pi-intercom` | Package / visible | Coordinate with other local Pi sessions on the same or related codebases. |
 
 `handoff` sets `disable-model-invocation: true`, which hides it from automatic selection. `agent-browser` has a different field, `hidden: true`; Pi's native loader still exposes it to the model. Catalog visibility follows native loader semantics rather than an assumption based on that field name.
@@ -305,6 +353,10 @@ For an exceptional testing-specific research/audit or instruction-design investi
 
 ### Assignment boundaries and exclusions
 
+**`ck-delegation` — primary agent only.** The [skill](../agent/skills/ck-delegation/SKILL.md) guides the parent that assigns and accepts work.
+All default child catalogs omit it; no configured child owns further delegation.
+The [design notes](../agent/skills/ck-delegation/README.md) distinguish the local method from native tool descriptions and command templates.
+
 **`ck-task-workflow` — primary-agent coordination, not a child default.** The [skill](../agent/skills/ck-task-workflow/SKILL.md) owns task/roadmap coordination; bounded child assignments do not transfer that ownership. The parent provides relevant context and working paths, while children return results and blockers through their existing channels. An undefined artifact destination is escalated to the parent; explicit and managed report destinations remain in use. All default catalogs omit the skill. Its read trigger is in the primary APPEND, not shared AGENTS; fresh native children bypass that operator profile. Catalog omission does not prevent direct file reads or remove instructions retained in a fork. Explicitly delegated workflow development/review may receive relevant instructions as task input rather than a permanent role default.
 
 **`agent-browser` — execution roles only.** The installed CLI is reachable through `bash` for `worker` and `delegate`. `reviewer`, `researcher`, and `evidence-auditor` have no shell tool. `scout` restricts shell use to non-interactive inspection; `oracle` is an advisory, read-only analyst. They do not receive a default app-interaction workflow merely because browsing could be useful. Research/audit web-fetch tools remain available unchanged. CLI presence does not prove browser installation, authentication, or readiness for a particular target.
@@ -317,7 +369,10 @@ For an exceptional testing-specific research/audit or instruction-design investi
 
 **`ck-repowise` — shared scenario-first procedures.** All active native roles receive its metadata. The shared AGENTS.md loading rule controls entry; the current activity selects a case before deriving its analytical checks. Supported useful analysis is mandatory when the required evidence is missing, while a case can correctly require no query. AFT remains primary for current source. The primary prepares an index only for selected analysis that actually needs it, not before all analysis/delegation. A child requests missing CWD-specific verification or that preparation prerequisite through its supervisor channel, without gaining shell/write permission or asking the operator to approve index presence. Handoffs carry relevant evidence and freshness/coverage limits, not instructions to repeat the parent's query sequence. Each child's actual CWD controls eligibility. The [skill](../agent/skills/ck-repowise/SKILL.md) owns operation/support, model-call and safety details; its availability does not filter MCP tools, grant model use or require project MCP/editor setup. The six disabled external CLI profiles are unchanged.
 
-**`pi-subagents`, `council-mode` and `pi-intercom` — parent coordination only.** No enabled child role has the `subagent` tool. An oracle can participate in a council without receiving instructions to run the council. Likewise, `delegate` is a leaf executor despite its name. The extension additionally filters the `pi-subagents` orchestration skill out of child discovery/resolution; `council-mode` is excluded here by the local assignment decision. `pi-intercom` coordinates related local sessions through the parent's intercom tool; none of these child allowlists grant that tool.
+**`council-mode` and `pi-intercom` — parent coordination only.** No enabled child role has the `subagent` tool.
+An oracle can participate in a council without receiving instructions to run it.
+Likewise, `delegate` executes work directly despite its name.
+The [pi-intercom policy](../agent/APPEND_SYSTEM.md#pi-intercom) covers related local sessions; none of the child allowlists grant the `intercom` tool.
 
 **`handoff` — manual session operation, not a child default.** It is deliberately hidden from automatic invocation. pi-subagents also omits such hidden skills from injected metadata even when explicitly resolved by name. It does not replace `scout`'s normal report or the extension's managed task-result handoff.
 
@@ -473,21 +528,23 @@ Each child has its own MCP connections, separate from the parent and other child
 
 ## Maintaining and validating the configuration
 
-The [Pi configuration maintenance policy](settings.md#configuration-maintenance-policy) applies to these role settings as well: do not create or run configuration tests.
+The [Pi configuration maintenance policy](settings.md#configuration-maintenance-policy) applies to role settings, extension loading and child sessions.
 
 ### Skill and role changes
 
 1. Read the actual skill instructions and effective role prompts/tools. Distinguish a reusable method from a workflow that assumes mutation, interviewing, orchestration, or unavailable tools.
 2. Change only the relevant role settings, preserving explicit skill selection, the mandatory AFT/MC inspection baseline and unrelated capabilities. Use project/launch overrides for task-specific additions rather than expanding every role's defaults.
 3. Update the inventory, affected role rows, and rationale here. Replace competing setup descriptions elsewhere with links.
-4. Inspect the affected settings, provider entry points and relevant source contracts directly. Distinguish configured permissions from runtime registration and exposure; report unknown runtime behavior rather than creating test scenarios.
+4. Inspect the affected settings, provider entry points and relevant source contracts directly.
+   Distinguish configured permissions from observed runtime registration and exposure.
+   Report any gaps in the evidence.
 5. Independently review substantive assignment changes and verify each finding against the current files and approved role boundaries.
 
 ### MCP configuration and package changes
 
 - Inspect the selected provider paths and tool allowlists for affected roles, including the custom roles when shared loading changes affect them. All active native roles need the `mcp` proxy and its adapter provider; skill selection does not revoke this grant. Preserve the exclusions for `codemode`, script tools and direct server-specific selectors.
 - Keep the parent package and all child-provider entry points on the same installed adapter package. If its installation location changes, update every affected path.
-- Follow the [shared MCP maintenance guidance](settings.md#applying-and-validating-changes) without adding test scenarios.
+- Follow the [shared MCP maintenance guidance](settings.md#applying-and-validating-changes).
 
 ### Applying changes and document boundaries
 
@@ -495,11 +552,13 @@ Reload or restart each affected Pi instance after important active/background wo
 
 ## Sources
 
-Installed files used for this configuration:
+Source contracts used for this configuration:
 
 - Skill/MCP contracts: Pi 1.2.0 `docs/skills.md` and `docs/settings.md`, under that release's `@earendil-works/pi-coding-agent/` directory.
 - Model/effort semantics: Pi 1.3.0 `README.md`, `docs/models.md`, `docs/settings.md`, and `dist/core/{model-resolver,sdk,agent-session}.js` under `~/.pi/agent/install/releases/1.3.0/node_modules/@earendil-works/pi-coding-agent/`; bundled `@earendil-works/pi-ai/dist/{models.js,providers/openai-codex.js,providers/data/openai-codex.json}`. These sources establish configuration semantics; the [dated assessment's source ledger](models-2026-12-12.md#sources) covers model evidence only.
-- pi-subagents: `docs/{agents,configuration,models,observability}.md`, `agents/*.md`, and `skills/pi-subagents/references/prompting-and-roles.md` under `~/.pi/agent/npm/node_modules/pi-subagents/` (role overrides, model/effort policy, extension loading, prompt assembly, and skills). The upstream task-based tiers supply the selected routing framework; concrete role models and exceptions follow the operator-approved decisions, not the example IDs alone.
+- pi-subagents: `docs/{agents,configuration,models,observability}.md` and `agents/*.md` under `~/.pi/agent/npm/node_modules/pi-subagents/`.
+  The [historical routing framework](model-selection.md#task-based-model-tiers) informs role selection; concrete models and exceptions follow operator decisions.
+- The published `pi-subagents@0.91.0` package: `src/agents/agents.js` (override validation), `src/extension/{config,core-tools,rare-tools}.js` (configuration and tool registration), and [tool reference](https://github.com/nicobailon/pi-subagents/blob/v0.91.0/docs/tool-reference.md) (calls and continuation).
 - Profile resolution: Pi 1.4.0 `docs/settings.md`, `dist/core/settings-manager.js`, and bundled `@earendil-works/pi-ai/dist/{models.js,providers/data/openai-codex.json}`; pi-subagents 0.84.0 `docs/models.md`, `src/agents/agents.js`, `src/shared/model-info.js`, and `src/runs/shared/model-resolution.js`. These establish fixed executor pins, inherited reviewer selection, per-launch exceptions and supported Codex effort mappings. For MAI's `high` mapping and Web compatibility flags, see `providers/data/github-copilot.json` in Pi 1.10.0's bundled `pi-ai`.
 - Skill/ownership contracts: Pi 1.5.0 `docs/{settings,skills}.md` and `dist/core/{package-manager,skills}.js` under `~/.pi/agent/install/releases/1.5.0/node_modules/@earendil-works/pi-coding-agent/`; pi-subagents 0.87.0 `src/agents/{agents,skills,proactive-skills}.js`, `src/runs/shared/{child-tool-plan,child-launch-plan,effective-system-prompt,subagent-prompt-runtime}.js`, relative to its installed package root. These establish custom-role overrides and advisory recommendations. The Repowise replacement's exact main exclusions, independent child-name resolution and metadata injection additionally use Pi 1.5.2 `docs/{skills,settings,packages}.md`, `dist/core/{package-manager,resource-loader,skills}.js` and pi-subagents 0.88.1 `src/agents/skills.js`; see the [skill maintenance guide](../agent/skills/ck-repowise/README.md).
 - AFT tool registration and file navigation: AFT 0.73.0 `dist/index.js` in the installed `@cortexkit/aft-pi` package defines Pi's AFT-backed tool names and parameters.

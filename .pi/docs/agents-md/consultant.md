@@ -59,7 +59,8 @@ The name `consultant` describes an invited advisor without ranking opinions or e
 
 ## Guarantees and limitations
 
-- Authorization is model-followed instruction policy, not a technical spending barrier. Model scope, advertisement, and a configured profile are not substitutes for this permission.
+- Authorization is model-followed instruction policy, not a technical spending barrier.
+  Neither model availability nor role discovery grants permission.
 - The [project APPEND replacement and fork limits](instruction-layers.md#project-append-replacement) still apply. A trusted project APPEND replaces the user profile instead of automatically merging its consultant policy; this implementation adds no loader or enforcement hook.
 - Advisory access does not confer approval, execution, or nested-delegation authority. The tool allowlist excludes shell and source-writing tools, but the shared MCP gateway is not mechanically read-only; role instructions prohibit mutating services. Runtime persistence and provider caches are separate from model-authorized file editing.
 - Saved conversation is not guaranteed provider-cache reuse, lower quota consumption, or unlimited retention. The configured model and provider do not prove successful account authentication or available quota.

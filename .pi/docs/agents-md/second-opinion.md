@@ -157,7 +157,9 @@ The change grants no new child delegation authority, no approval authority, and 
 - `substantive`, `substantial downstream dependencies`, and `costly-to-reverse` remain judgment terms. The policy offers a more specific basis for that judgment, not a mechanical classifier or a guarantee against over- or under-invocation.
 - A confident agent can still misclassify the structure or significance of a task. Removing a confidence-based prerequisite is not a guarantee that every unknown blind spot will be found. The optional confidence-contrast sentence was not included in the approved text.
 - The 2026-11-14 decision made general invocation more selective while expanding the companion list. The 2026-11-21 decision narrows that list. Neither establishes a measured change in total launches, latency, or resource use.
-- The counterexamples and wording comparisons establish reasons for the choice, not measured behavioral efficacy. Practical effect is assessed through ordinary use. The [local configuration maintenance policy](../settings.md#configuration-maintenance-policy) prohibits configuration tests and model-backed test scenarios.
+- The counterexamples and wording comparisons establish reasons for the choice, not measured behavioral efficacy.
+  Practical effect is assessed through ordinary use.
+  A model-backed evaluation would require separate approval under the [local configuration maintenance policy](../settings.md#configuration-maintenance-policy).
 - The instruction is prompt policy, not a scheduler hook. Existing primary sessions need `/reload` to load the revised profile. The [project-APPEND replacement and fork boundaries](instruction-layers.md#project-append-replacement) remain; this decision does not change prompt-loading behavior.
 
 ## 2026-11-17 — Critique scope, not duplicate execution

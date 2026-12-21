@@ -1,13 +1,36 @@
 # Delegation and subagent use
 
-This document explains delegation and subagent-use policies, the problems they address, and their rationale. The authoritative instructions are in the global [`AGENTS.md`, Delegation](../../agent/AGENTS.md#delegation); this document is not an additional mandatory instruction source. Runtime configuration belongs in the [pi-subagents configuration guide](../pi-subagents.md).
+The [primary profile](../../agent/APPEND_SYSTEM.md#delegation) sets delegation policy.
+The [shared instructions](../../agent/AGENTS.md#subagent-responsibilities) tell children when to ask their supervisor.
+The [ck-delegation guide](../../agent/skills/ck-delegation/README.md) explains how the primary agent turns those rules into assignments and verifies results, including what remains in pi-subagents.
+Runtime configuration belongs in the [pi-subagents configuration guide](../pi-subagents.md).
+
+## One coordinator, two audiences
+
+The primary agent coordinates all nine [configured roles](../pi-subagents.md#single-coordinator).
+Even `delegate` and `worker` execute their own assignments without launching another agent.
+Giving each fresh child the parent's delegation rules would spend context on actions it cannot take and invite confusion about who owns acceptance.
+The research and clarification rule stays in the shared file because every child needs it, even on a short assignment.
+
+The primary needs permission and selection criteria before deciding whether to delegate.
+It may need to check a result or recover from a timeout long after it read the skill.
+The [system instructions](instruction-layers.md#skills-and-context-lifetime) therefore keep the authorization and opt-out, assignment boundaries, writer isolation, evidence requirements, stage returns, acceptance and timeout decisions available even if the skill text leaves context.
+The skill explains how to apply them, including how to look up a role, choose a stopping point, package inputs and distinguish different kinds of timeouts.
+
+## Peer sessions
+
+The [pi-intercom policy](../../agent/APPEND_SYSTEM.md#pi-intercom) belongs to the primary agent for a different reason:
+only it has the `intercom` tool for coordinating related local Pi sessions.
+A peer may own parallel work, a reference implementation or a shared library.
+Sending a notification lets work continue; waiting for a reply is useful only when missing input blocks progress.
+Children use the [supervisor channel](instruction-layers.md#decisions-and-delegated-authority) for decisions about their assignments.
 
 ## Stages in long delegations
 
 A child can finish one part of a long assignment and spend the rest of the run trying to start the next.
 If the parent receives only a final report, it may miss the chance to correct a mistaken assumption between stages.
 
-The [delegation rule](../../agent/AGENTS.md#delegation) puts each boundary where the parent can verify a result independently.
+The [delegation rule](../../agent/APPEND_SYSTEM.md#delegation) puts each boundary where the parent can verify a result independently.
 For example, a child can return a reproducible failure before starting a repair.
 The parent can check that the failure matches the reported problem before the child spends time fixing it.
 
@@ -25,7 +48,7 @@ More frequent updates therefore cannot substitute for returning the result.
 
 ## Research permission and clarification
 
-This [rule](../../agent/AGENTS.md#delegation) applies to subagents on assignments of any length.
+This [rule](../../agent/AGENTS.md#subagent-responsibilities) applies to subagents on assignments of any length.
 The child asks its supervisor for permission before conducting research the assignment did not explicitly request.
 The parent may already have the answer or may have ruled out that approach.
 The child cannot tell which from the assignment alone.
@@ -41,6 +64,9 @@ An extra question can interrupt the parent and delay the child.
 The operator accepts that cost to avoid spending time and tokens on unnecessary or unauthorized work.
 
 ## Run timeouts and continuation
+
+The [primary profile](../../agent/APPEND_SYSTEM.md#delegation) owns the continuation decision and revised budget requirement.
+The [recovery procedure](../../agent/skills/ck-delegation/references/orchestration.md#failure-or-interruption) helps distinguish an expired wait from a run deadline or a failure elsewhere.
 
 ### Problem and motivation
 
@@ -64,7 +90,9 @@ The rule concerns interpretation and recovery after a run timeout. It neither pr
 
 ### Authoritative instruction
 
-The tool-output handoff bullet in [`AGENTS.md`, Delegation](../../agent/AGENTS.md#delegation) owns the standing rule. It supplies an action at delegation time, not a blanket claim about subagent file permissions. The rule applies to authorized delegation to subagents; it grants neither delegation authority nor new tools.
+The [primary profile](../../agent/APPEND_SYSTEM.md#delegation) owns the standing handoff rule.
+It specifies what the parent must supply, not which files every child can read.
+It grants neither delegation authority nor new tools.
 
 ### Problem and motivation
 

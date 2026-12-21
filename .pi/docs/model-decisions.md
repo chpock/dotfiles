@@ -181,7 +181,9 @@ Select **`consultant`** on **`anthropic/claude-sonnet-5-5`**, with default **`me
 - Native retained-session continuation preserves a related consultation across completed answers. A new execution reuses history through `resume`; a permanently running process, extra role-memory mechanism and longer idle timeout are unnecessary.
 - Fresh first context and new consultations for unrelated work preserve relevance. Follow-ups carry changed facts and superseded assumptions; history does not replace current source inspection.
 - Existing Anthropic authentication is loaded explicitly in the child alongside AFT, Magic Context and Web. No provider-account settings, storage lifetime, cache policy or global launch defaults are changed.
-- Continued history can increase prompt consumption and does not guarantee provider-cache hits or availability after temporary-file cleanup. Real authentication and quota availability remain separate from source/configuration inspection. The local prohibition on configuration tests remains in force.
+- Continued history can increase prompt consumption and does not guarantee provider-cache hits or availability after temporary-file cleanup.
+  Real authentication and quota availability remain separate from source/configuration inspection.
+  The configuration test ban in effect at the time excluded runtime tests from this decision.
 
 The [consultant policy guide](agents-md/consultant.md) explains authorization and alternatives; [pi-subagents.md](pi-subagents.md#operator-authorized-consultant) owns concrete settings and native continuation limits. Revisit the profile if ordinary authorized use exposes unsuitable advice, excessive consumption or continuity requirements beyond native retention.
 
@@ -219,7 +221,9 @@ This supersedes the main-model ID in the 2026-10-31 decision and its retained re
 - Removing old IDs from `enabledModels` narrows normal cycling, not the provider catalog or explicit-selection capability. Keep the ChatGPT-sign-in connection; no API-key path, speed tier, fallback model or retry policy is introduced.
 - Existing primaries need refreshed settings/instructions; a restored session can retain its old model. Select Sol 6.2 explicitly with `/model` when updating an existing main session, preserving xhigh. Reviewer follows the active parent, not the `defaultModel` field. Retained/resumed children preserve their launch contract; use a fresh child to adopt a new role pin.
 
-Verification is limited to source, catalog and file inspection under the local prohibition on configuration tests and model-backed test scenarios. No local benchmark, SDK probe or model-access test is part of this decision. Reconsider the selected depth or generation if ordinary use reveals consequential omissions, repeated rework, changed access or unacceptable allowance consumption; do not add automatic escalation or fallback.
+Verification for this decision was limited to source, catalog and file inspection under the then-current ban on configuration tests and model-backed test scenarios.
+It included no local benchmark, SDK probe or model-access test.
+Reconsider the selected depth or generation if ordinary use reveals consequential omissions, repeated rework, changed access or unacceptable allowance consumption; do not add automatic escalation or fallback.
 
 ## 2026-11-29 — High thinking by default for Sol 6.2
 

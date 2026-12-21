@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+unavailable() {
+  printf '%s\n' "Unavailable: $1" 'Intended npm discovery: isolated system default /usr/lib/node_modules; user npmrc prefix unobserved.' >&2
+  exit 1
+}
+
+suite=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+node_bin=${XDG_DATA_HOME:-$HOME/.local/share}/pi-node/current/bin
+if [ -x "$node_bin/node" ]; then
+  PATH=$node_bin:$PATH
+  export PATH
+fi
+node=$(command -v node) || unavailable 'Node not found'
+case "$node" in
+  /*) ;;
+  *) unavailable 'Node must resolve to an absolute path' ;;
+esac
+unset NODE_OPTIONS NODE_PATH
+exec "$node" "$suite/isolation.mjs" "$@"

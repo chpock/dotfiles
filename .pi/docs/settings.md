@@ -19,7 +19,23 @@ These are user-level defaults. The adapter also reads shared MCP files and proje
 
 ## Configuration maintenance policy
 
-Do not create or run tests for this local Pi configuration, including disposable test scripts and model-backed test scenarios. This policy is limited to Pi configuration; it does not change testing requirements for other software projects that use Pi.
+The [project instructions](../AGENTS.md#testing-this-pi-configuration) govern checks of this local Pi installation.
+They do not change how other projects that use Pi are tested.
+The [ck-testing method](../agent/skills/ck-testing/SKILL.md) explains how to choose evidence for a requirement.
+
+Checking a setting against a copy of its current value cannot detect a loader that ignores it.
+For example, an unexpected Markdown file under a discovery root can add an executable role without changing `settings.json`.
+Inspecting the names and origins returned by `subagent_agents` can reveal that discrepancy in the current working directory.
+It does not establish that a child can start, register its tools or receive the intended instructions.
+
+For a delivery claim, observe what Pi actually assembles for the recipient.
+An isolated fixture can distinguish instruction sources without freezing their wording.
+A replacement that assembles the prompt itself cannot demonstrate Pi's behavior.
+File inspection can still establish a static fact; report it separately from runtime evidence.
+
+Before a check, account for effects such as a provider request, an MCP operation that changes external state or writes to a live session.
+A disposable script is subject to the same approval rules as any other check.
+Ordinary work on the configuration, including reviewing a proposed change, is distinct from launching a model to test it.
 
 ## Settings metadata
 
@@ -299,7 +315,8 @@ After relevant configuration or package changes:
 1. Reload each affected Pi instance after important foreground and background work has finished, or start a fresh session. `/reload` replaces extension state and server connections.
 2. Inspect the affected configuration files and relevant source contracts directly: retain the `mcp` proxy and the exclusions for `codemode`, script tools and direct server-specific selectors.
 
-Follow the [configuration maintenance policy](#configuration-maintenance-policy): do not create tests or launch test scenarios for these changes. State unresolved runtime questions explicitly rather than presenting file inspection as proof of live behavior.
+Apply the [configuration maintenance policy](#configuration-maintenance-policy) to verification of these changes.
+State unresolved runtime questions explicitly rather than presenting file inspection as proof of live behavior.
 
 ## References
 

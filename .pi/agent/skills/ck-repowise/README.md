@@ -61,7 +61,10 @@ Runtime sentences should change what the agent does, how it interprets a result 
 
 Selected MCP schemas and CLI help supply ordinary syntax, defaults and accepted arguments. Generic call templates would duplicate that source. Retain non-obvious selection semantics in the procedure, such as prospective versus changed-files risk. A short worked decision/example remains appropriate if it teaches something that the schema and procedure do not.
 
-Exact index commands are retained because their combined flags implement a safety grant rather than illustrate an API. Detailed controls belong with those commands. No configuration evaluation scripts, SDK probes or model-backed test scenarios are introduced; the local [configuration maintenance policy](../../../docs/settings.md#configuration-maintenance-policy) prohibits them. Static inspection of these documents does not demonstrate runtime effectiveness.
+Exact index commands are retained because their combined flags implement a safety grant rather than illustrate an API.
+Detailed controls belong with those commands.
+Static inspection of these documents does not demonstrate runtime effectiveness.
+Checks of the local Pi integration follow the [configuration maintenance policy](../../../docs/settings.md#configuration-maintenance-policy).
 
 ## Capability coverage
 

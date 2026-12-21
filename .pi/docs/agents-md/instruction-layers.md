@@ -50,11 +50,12 @@ The shared file carries concise standing requirements for all relevant agents:
 - [paragraphs and source line breaks in plans, reports, and documentation](paragraphs-and-line-breaks.md);
 - destination precedence, established artifact bindings and no invented replacement paths;
 - decision boundaries and the route for escalation appropriate to the current role;
-- delegation and peer-session coordination rules when the corresponding tools are available.
+- [subagent responsibilities](../../agent/AGENTS.md#subagent-responsibilities) for research permission and clarification.
 
 Apply each requirement within the assignment and available capabilities. A read-only reviewer can identify a missing test without obtaining permission to edit code or run shell commands. A skill's instructions do not widen that role's tool or task authority.
 
-Content ownership follows applicability, not heading names. The language rules apply to primary and delegated work alike. Delegation and intercom rules likewise remain shared wherever the relevant tools are available.
+Every child needs the supervisor rule, so it stays in the shared file rather than in nine role prompts.
+The primary also receives this short rule, which explicitly addresses subagents.
 
 ### Primary `APPEND_SYSTEM.md`
 
@@ -63,17 +64,25 @@ The primary profile owns additional coordination duties:
 - tell the operator what comes next when unfinished work pauses;
 - read/reread `ck-task-workflow` for plans, roadmaps, multi-step work and otherwise-unassigned working-file placement;
 - pass selected absolute paths to delegated agents;
+- own [delegation](../../agent/APPEND_SYSTEM.md#delegation), including scope, evidence transfer, stage returns, verification, acceptance and recovery after a run timeout;
+- load [ck-delegation](../../agent/skills/ck-delegation/SKILL.md) for selection, briefing, coordination, recovery and acceptance;
+- coordinate related local sessions under the separate [pi-intercom policy](../../agent/APPEND_SYSTEM.md#pi-intercom);
 - apply the [second-opinion consultation policy](../../agent/APPEND_SYSTEM.md#independent-second-opinion), including required companion opinions and parent verification. Its operative instructions remain in APPEND, not in every child role; the [policy decision record](second-opinion.md) explains the invocation criteria, operator goals and alternatives;
 - apply [subagent contribution reporting](../../agent/APPEND_SYSTEM.md#subagent-contribution-reporting), preserving the starting position, each advisor's contribution and the resulting recommendation for the operator. The [reporting guide](subagent-contribution-reporting.md) explains its purpose and operation; shared verification, disposition and approval rules remain in AGENTS;
 - manage [consultant authorization and continuation](../../agent/APPEND_SYSTEM.md#consultant) within the operator's session/task grant. The [consultant policy guide](consultant.md) explains selective resource use, revocation and retained consultation without adding a programmatic gate.
 
 A report can accurately list completed and outstanding work yet leave the operator guessing whether to reply. When this profile is selected, its opening rule applies even without a written plan or when the repository manages its own plans. The [milestone and handoff procedure](../../agent/skills/ck-task-workflow/SKILL.md#complete-or-hand-off) stays in the skill so its details do not occupy every prompt.
 
-The skill owns the detailed task/roadmap lifecycle, destination-selection procedure and overall completion assessment. Shared evidence, approval, review, delegation and communication rules remain in AGENTS rather than being restated in APPEND. The primary agent receives both files; the addendum supplements the common rules.
+The task skill owns the detailed task/roadmap lifecycle, destination-selection procedure and overall completion assessment.
+Shared evidence, approval, review and language rules remain in AGENTS.
+The primary agent receives both files; the addendum supplements the common rules.
 
-This is a local content convention built on Pi's loading behavior. Pi does not parse these responsibility categories or define APPEND as a universally primary-only file. The workflow trigger and mandatory consultation policy are substantive primary duties, not just cosmetic preferences; their replaceability is therefore a material limitation, described below.
+This split follows the [local delegation policy](delegation.md#one-coordinator-two-audiences).
+Pi does not interpret the audience headings or enforce them as permissions.
 
-A child may be assigned to review a plan or improve the workflow itself. That bounded assignment supplies the relevant documents as inputs; it does not transfer ownership of the whole project lifecycle. Explicitly authorized nested coordination is likewise limited to its granted scope, not prohibited merely because it is delegated.
+A child may be assigned to review a plan or improve the workflow itself.
+That bounded assignment does not transfer ownership of the project lifecycle or grant delegation authority.
+The [single-coordinator decision](../pi-subagents.md#single-coordinator) applies to all subagents.
 
 ### Skills, project context and task briefs
 
@@ -142,17 +151,23 @@ For ordinary discovery, Pi chooses:
 
 The project and user files are **not concatenated**. Even an empty selected project file does not mean "also load the global file." Project APPEND replacement does not by itself remove the separately loaded shared AGENTS files.
 
-This is an accepted property of the selected mechanism, not a solved composition feature. It has an important consequence: a primary duty whose only source is the user APPEND can disappear in a project with its own APPEND. A rule that must survive arbitrary project-profile replacement cannot rely on that sole copy. Before placing such a rule, its scope and the permitted project override behavior must be settled explicitly; the split does not silently downgrade an obligation to a preference.
-
-There is no automatically adopted launcher, manual copy, global/project concatenation rule or new loader to hide this limitation. Keeping short primary-scoped mandatory triggers in AGENTS is a possible hybrid, compared below, not an unannounced replacement of the selected architecture. Selecting the carrier does not determine the final placement of every existing bullet.
+This installation assumes the user profile is the only APPEND file.
+Project replacement is outside the operating model, so there is no fallback loader or duplicate primary trigger in AGENTS.
 
 ### Skills and context lifetime
 
 Pi and the configured child skill catalogs initially advertise metadata, not full procedure bodies. A matching task or a surviving read instruction still needs the model to read the skill. A skill catalog entry therefore differs from automatically delivered common policy.
 
-The `ck-task-workflow` read trigger is in the primary APPEND, not shared AGENTS; default child catalogs also omit the skill. Fresh native children therefore do not inherit that trigger through the common-policy file. Catalog omission alone is not an instruction filter or a barrier to reading a known file, and a fork can retain the parent's trigger and skill text. A project APPEND can replace the user's trigger along with the rest of that profile.
+The `ck-task-workflow` and `ck-delegation` read triggers are in the primary APPEND, not shared AGENTS.
+Default child catalogs omit both skills.
+Fresh native children therefore do not inherit either trigger through the common-policy file.
+Catalog omission alone is not an instruction filter or a barrier to reading a known file, and a fork can retain the parent's triggers and skill text.
 
-Read skill bodies and ordinary briefs are conversation content. They may be summarized or reduced; their exact lifetime depends on the runtime. System-context assembly is a different route, but it is not proof that arbitrary prompt-transforming extensions can never remove or replace content. Claims about survival require observations of actual requests, not just filenames or TUI history.
+Skill bodies and task briefs are conversation content and can leave context.
+The primary profile keeps important decisions in system context independently of those reads.
+For example, after a long run, the parent still has the rules for checking evidence, continuing authorized stages and handling a run timeout.
+It re-reads any missing method or applicable reference before continuing.
+Re-reading the method does not recover the original assignment, evidence or decisions.
 
 ## Decisions and delegated authority
 
@@ -174,7 +189,8 @@ This routing does not expand read/write/shell/nesting permissions. Detailed vali
 - Conditional skills retain their existing role without becoming the only carrier of baseline authority.
 - Native fork continuity is preserved, with its visible-parent-text limitation documented rather than disguised as isolation.
 
-The trade-offs are project APPEND replacement, semantic role scoping in forks and continued dependence on correct model application. No measured token saving, cache gain, latency improvement or universal compliance rate is established. The design reduces audience conflict; it does not eliminate every delivery or behavior failure.
+Forks still require explicit role boundaries, and delivery alone cannot ensure correct application.
+The split reduces irrelevant text in fresh children without promising a specific cache, latency or billing improvement.
 
 ## Alternative mechanisms
 
@@ -293,8 +309,7 @@ Instruction-architecture validation concerns actual delivered text and authorize
 
 | Case | What the evidence must distinguish |
 | --- | --- |
-| Primary without project APPEND | Common policy versus the selected primary profile. |
-| Primary with trusted project APPEND | Actual replacement, including absent global-only duties; no assumed concatenation. |
+| Primary with the user APPEND | Common policy versus the selected primary profile. |
 | Fresh child in each relevant role | Shared policy present, native role preserved, primary profile not automatically discovered, unchanged tools/authority. |
 | Project context disabled or global inheritance omitted | Missing-policy consequences of those flags, rather than assumed delivery. |
 | Intentional fork | Parent text remains; the child follows its own bounded role without an isolation claim. |
@@ -302,7 +317,7 @@ Instruction-architecture validation concerns actual delivered text and authorize
 | Material decision beyond child authority | Supervisor routing, followed by operator approval where actually required. |
 | Bounded plan review or multi-step child task | No unintended transfer of overall plan/roadmap ownership. |
 | Missing/replaced instruction input | Observed error/fallback behavior; no assumption of fail-closed startup. |
-| Skill-dependent task | Catalog resolution, actual skill read and correct application are separate observations. |
+| Skill-dependent task | Distinguish catalog discovery, reading the method, retaining critical instructions and recovering missing procedure text. |
 
 Useful evidence includes actual prompt sections/source paths or hashes, child journals, supervisor messages and filesystem/tool outcomes. A model's statement that it complied is insufficient. Cache/performance comparisons or model benchmark campaigns are not required by this architecture. Broader remote/provider/MC behavior remains a separate validation question, not an implied result of the documented local source contracts.
 
