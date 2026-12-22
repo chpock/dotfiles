@@ -1,6 +1,8 @@
 # Local pi-web-access configuration
 
-This guide describes web search in the installed `pi-web-access` **0.48.0**. The search providers below are backends of the extension, not the model providers selected in Pi. For tool visibility in child sessions, see [pi-subagents.md](pi-subagents.md#web-permissions-and-deferred-activation).
+This guide describes the local `pi-web-access` configuration.
+The search providers below are backends of the extension, not the model providers selected in Pi.
+For tool visibility in child sessions, see [pi-subagents.md](pi-subagents.md#web-permissions-and-deferred-activation).
 
 ## Goal
 
@@ -8,11 +10,30 @@ Give the agent reliable web access so it can find relevant information efficient
 
 ## Configuration file
 
-The active file is [`~/.pi/web-search.json`](../web-search.json). Pi starts with `XDG_CONFIG_HOME=~/.config` and without `PI_CODING_AGENT_DIR`. In this environment the extension looks for `~/.config/pi/web-search.json` first and falls back to `~/.pi/web-search.json`. Keep the XDG file absent to use the selected file. The extension does not merge them and does not look in `~/.pi/agent` in this environment.
+Keep a single configuration file at `~/.config/pi/web-search.json`.
+Pi starts with `XDG_CONFIG_HOME=~/.config` and without `PI_CODING_AGENT_DIR`.
+In this environment the extension uses the XDG file if it exists.
+It falls back to `~/.pi/web-search.json` only if the XDG file is absent, and never merges the two files.
+If neither file exists, the extension uses defaults without creating a file and targets the XDG path when it later saves a setting.
 
-If `PI_CODING_AGENT_DIR` is set, the extension uses `web-search.json` in that directory instead. If neither variable is set, it looks in `~/.pi/agent` and then `~/.pi`. Pi's own default agent directory does not populate `PI_CODING_AGENT_DIR`. See the [installed path resolver](../agent/npm/node_modules/pi-web-access/dist/index.js#L24-L44).
+The XDG location avoids a second config silently taking precedence over the intended settings.
+Selecting a provider in the Curator saves it as the default.
+For example, selecting **All** can replace the explicit `provider` list in the config; it is not just a choice for the current search.
+For a one-off choice, pass `provider` to `web_search` instead.
 
-The extension parses strict JSON. Leave settings at their defaults unless an override is needed. Document each added setting here, including its effect and why it is set. The extension caches the path and the search settings; restart Pi after changing them. The fetched-content cache defaults to `web-search-cache/` under the selected configuration directory unless `PI_WEB_ACCESS_CACHE_ROOT` overrides it. A change of directory does not migrate cached fetch results.
+If `PI_CODING_AGENT_DIR` has a non-empty value, the extension uses `web-search.json` in that directory instead.
+If both `PI_CODING_AGENT_DIR` and `XDG_CONFIG_HOME` are unset or empty, it prefers an existing `~/.pi/agent/web-search.json` and falls back to an existing `~/.pi/web-search.json`.
+If neither exists in that case, it saves new settings to `~/.pi/agent/web-search.json`.
+Pi's own default agent directory does not populate `PI_CODING_AGENT_DIR`.
+See the [installed path resolver](../agent/npm/node_modules/pi-web-access/utils.ts#L11-L37).
+
+The extension parses strict JSON.
+Leave settings at their defaults unless an override is needed.
+Document each added setting here, including its effect and why it is set.
+Restart Pi after moving the file or changing settings.
+A running process can keep using the former path and may recreate the old file when it saves a setting.
+The fetched-content cache defaults to `web-search-cache/` under the selected configuration directory unless `PI_WEB_ACCESS_CACHE_ROOT` overrides it.
+A change of directory does not migrate cached fetch results.
 
 ## Selected settings
 

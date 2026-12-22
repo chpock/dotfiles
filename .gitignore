@@ -58,6 +58,7 @@
 /.config/libreoffice/
 /.config/quickdashboard/.qmlls.ini
 /.config/quickdashboard/qd
+/.config/pi/web-search-cache/
 
 # Ignore files/dirs in .local
 /.local/bin/chrome-profile-*
