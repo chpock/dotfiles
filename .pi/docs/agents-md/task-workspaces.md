@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-The [shared instructions](../../agent/AGENTS.md#task-working-files) define destination precedence, task-storage lifetime, independence of durable artifacts and task-path continuity. The [primary-agent instructions](../../agent/APPEND_SYSTEM.md#task-working-files) require loading `ck-task-workflow` for matching work and passing selected absolute paths to delegated agents. The [`ck-task-workflow` skill](../../agent/skills/ck-task-workflow/SKILL.md) owns the **fallback-location procedure**: task working files with no established destination use a persistent external workspace. The policy combines those shared constraints, a deterministic project-directory resolver and an agent-selected task name.
+The [shared instructions](../../agent/AGENTS.md#task-working-files) define destination precedence, task-storage lifetime, independence of durable artifacts and task-path continuity. The [primary-agent instructions](../../agent/APPEND_SYSTEM.md#task-working-files) require following `ck-task-workflow` for matching work and passing selected absolute paths to delegated agents. The [`ck-task-workflow` skill](../../agent/skills/ck-task-workflow/SKILL.md) owns the **fallback-location procedure**: task working files with no established destination use a persistent external workspace. The policy combines those shared constraints, a deterministic project-directory resolver and an agent-selected task name.
 
 ## Problem and motivation
 
@@ -21,13 +21,19 @@ This is deliberately **not** a requirement to relocate every artifact:
 
 ## Storage lifetime and durable artifacts
 
-Persistent/durable describes retention throughout the task, whether execution lasts a day, a week, a month or longer. After completion, task storage may be garbage-collected at any time. Its location outside session history is not a post-completion retention guarantee.
+Files in task storage persist throughout the task, even if the work spans months or multiple sessions. After completion, those files may be deleted at any time.
 
-The lifetime and durable-reference constraint belongs in the shared instructions because it applies to every agent creating maintained artifacts, not only to a primary agent managing a task. The skill applies it during task completion; this reference explains its rationale.
+The shared instructions state both parts of the rule because a deletion warning alone could make task storage seem unreliable while work is still in progress. Agents can leave working files there between sessions without moving them into the repository or keeping extra copies elsewhere for safekeeping.
+
+The retention period does not change which files agents may edit or delete.
+
+Whether a document can refer to a file in task storage depends on how long the document must remain useful, not when it is written. A handoff for the same unfinished task can point to a diagnostic report there. A project README written that same day must explain the relevant findings without referring to the report.
 
 Working paths remain useful in live-task assignments, handoffs, plans and reports. Maintained code, tests, documentation, configuration and long-lived agent memory cannot rely on or cite concrete task-storage files. This includes absolute or relative paths, links and named-file citations: replacing a path with a task/plan name does not make the source permanent. Generic examples describing the storage contract are not citations of actual task files.
 
 A durable artifact preserves the knowledge its readers need in maintained project locations. That means retaining relevant conclusions, rationale, constraints or required fixtures, not copying every log or relocating native tool records. A file's current existence or a successful link check establishes present availability, not an acceptable long-term reference. Preservation that would exceed the authorized scope remains a decision to surface rather than an automatic archive migration.
+
+The lifetime and durable-reference constraint belongs in the shared instructions because it applies to every agent creating maintained artifacts, not only to a primary agent managing a task. The skill applies it during task completion; this reference explains its rationale.
 
 ## Destination precedence
 
@@ -199,7 +205,7 @@ A current task assignment, an explicit handoff or unambiguous task documents pro
 
 ## Instruction ownership and context loss
 
-Shared `AGENTS.md` owns destination precedence, task-storage lifetime, independence of durable artifacts, task-path continuity and ambiguity/failure escalation. Primary `APPEND_SYSTEM.md` owns the condition for reading/rereading `ck-task-workflow` and the instruction to pass selected absolute paths to delegated agents. The skill owns resolver invocation, task naming and directory creation. Pi advertises its metadata and location rather than automatically preloading the full body. This reference explains the rationale and detailed mechanism; it is not an additional required read.
+Shared `AGENTS.md` owns destination precedence, task-storage lifetime, independence of durable artifacts, task-path continuity and ambiguity/failure escalation. Primary `APPEND_SYSTEM.md` specifies [when to follow the workflow and when to load it](../../agent/skills/ck-task-workflow/README.md#when-to-follow-the-workflow-and-when-to-load-it) and requires passing selected absolute paths to delegated agents. The skill owns resolver invocation, task naming and directory creation. This reference explains the rationale and detailed mechanism; it is not an additional required read.
 
 Conversation compaction can discard a loaded skill body or chosen task path independently of persistent system-context instructions. Re-reading the skill recovers the procedure, not the task's selected path. Handoffs carry that path separately; the shared ambiguity rule prevents guessing a replacement. Persistent instructions and task-path recovery are distinct responsibilities. The [instruction-layer guide](instruction-layers.md#skills-and-context-lifetime) explains loading boundaries, fork inheritance and project APPEND replacement.
 

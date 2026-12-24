@@ -43,38 +43,47 @@ The shared file carries concise standing requirements for all relevant agents:
 
 - evidence, facts versus assumptions and truthful completion claims;
 - code quality, boundary validation and useful comments/documentation;
-- impact-based validation and honest reporting of failed or unperformed checks;
-- review findings as claims requiring verification;
+- [impact-based testing](../../agent/AGENTS.md#testing) for all agents and honest reporting of failed or unperformed checks;
+- verification of [review findings](../../agent/AGENTS.md#review-handling) and application of prior decisions to equivalent findings within scope;
 - commit, push, publication and deployment authorization;
 - [language rules for work and agent-to-agent communication](work-language.md);
 - [paragraphs and source line breaks in plans, reports, and documentation](paragraphs-and-line-breaks.md);
 - destination precedence, established artifact bindings and no invented replacement paths;
 - decision boundaries and the route for escalation appropriate to the current role;
-- [subagent responsibilities](../../agent/AGENTS.md#subagent-responsibilities) for research permission and clarification.
+- [supervised work](../../agent/AGENTS.md#supervised-work), including limits on authorized checks, research permission, clarification and approval for changes to the agreed scope or approach.
 
 Apply each requirement within the assignment and available capabilities. A read-only reviewer can identify a missing test without obtaining permission to edit code or run shell commands. A skill's instructions do not widen that role's tool or task authority.
 
-Every child needs the supervisor rule, so it stays in the shared file rather than in nine role prompts.
-The primary also receives this short rule, which explicitly addresses subagents.
+Every native child needs the supervision rules, so they belong in the shared file rather than in nine role prompts.
+A separate Pi session can also carry out an assignment under another agent's supervision.
+The [assignment relationship](delegation.md#peer-sessions) determines whether the rules apply, not the launch mechanism or mere contact with a peer.
+The [supervision rationale](delegation.md#supervised-work) explains why the rules also cover clear assignments and when an executor needs a decision.
+
+As coordinator, the primary agent [sets the stopping points](delegation.md#stages-in-long-delegations) and verifies the results.
+The shared rules tell the executor to check its authority at the current stage and [report progress and return evidence](delegation.md#progress-and-stopping-points) as agreed.
 
 ### Primary `APPEND_SYSTEM.md`
 
-The primary profile owns additional coordination duties:
+The primary profile allows [discussion and status updates with the operator](work-language.md#why-the-recipient-matters) in the conversation language.
+It also assigns the following coordination duties:
 
 - tell the operator what comes next when unfinished work pauses;
-- read/reread `ck-task-workflow` for plans, roadmaps, multi-step work and otherwise-unassigned working-file placement;
+- record the operator’s explicit [decisions on review findings](#decisions-on-review-findings) and their scope;
+- follow [`ck-task-workflow`](../../agent/skills/ck-task-workflow/README.md#when-to-follow-the-workflow-and-when-to-load-it) for plans, roadmaps, multi-step work and otherwise-unassigned working-file placement, loading it first unless its full text is in context;
 - pass selected absolute paths to delegated agents;
-- own [delegation](../../agent/APPEND_SYSTEM.md#delegation), including scope, evidence transfer, stage returns, verification, acceptance and recovery after a run timeout;
-- load [ck-delegation](../../agent/skills/ck-delegation/SKILL.md) for selection, briefing, coordination, recovery and acceptance;
+- own [delegation](../../agent/APPEND_SYSTEM.md#delegation), including scope, evidence transfer, stage returns, [validation of the combined result](delegation.md#validating-the-combined-result), [assessment of subagent advice](delegation.md#assessing-subagent-advice), acceptance and recovery after a run timeout;
+- follow [`ck-delegation`](../../agent/skills/ck-delegation/README.md#when-to-follow-the-skill) when deciding whether and how to delegate, then through briefing, coordination, recovery and acceptance;
 - coordinate related local sessions under the separate [pi-intercom policy](../../agent/APPEND_SYSTEM.md#pi-intercom);
-- apply the [second-opinion consultation policy](../../agent/APPEND_SYSTEM.md#independent-second-opinion), including required companion opinions and parent verification. Its operative instructions remain in APPEND, not in every child role; the [policy decision record](second-opinion.md) explains the invocation criteria, operator goals and alternatives;
+- apply the [second-opinion consultation policy](../../agent/APPEND_SYSTEM.md#independent-second-opinion), including required companion opinions, briefing and handling an unavailable review. The [policy decision record](second-opinion.md#why-the-selected-formulation-fits-the-goal) explains when the parent must obtain and assess the review, why a Git commit alone does not trigger it and why the same assessment rule applies to other subagents' advice;
 - apply [subagent contribution reporting](../../agent/APPEND_SYSTEM.md#subagent-contribution-reporting), preserving the starting position, each advisor's contribution and the resulting recommendation for the operator. The [reporting guide](subagent-contribution-reporting.md) explains its purpose and operation; shared verification, disposition and approval rules remain in AGENTS;
 - manage [consultant authorization and continuation](../../agent/APPEND_SYSTEM.md#consultant) within the operator's session/task grant. The [consultant policy guide](consultant.md) explains selective resource use, revocation and retained consultation without adding a programmatic gate.
 
-A report can accurately list completed and outstanding work yet leave the operator guessing whether to reply. When this profile is selected, its opening rule applies even without a written plan or when the repository manages its own plans. The [milestone and handoff procedure](../../agent/skills/ck-task-workflow/SKILL.md#complete-or-hand-off) stays in the skill so its details do not occupy every prompt.
+A report can accurately list completed and outstanding work yet leave the operator guessing whether to reply.
+When this profile is selected, its pause rule applies even without a written plan or when the repository manages its own plans.
+The [milestone and handoff procedure](../../agent/skills/ck-task-workflow/SKILL.md#complete-or-hand-off) stays in the skill so its details do not occupy every prompt.
 
 The task skill owns the detailed task/roadmap lifecycle, destination-selection procedure and overall completion assessment.
-Shared evidence, approval, review and language rules remain in AGENTS.
+AGENTS retains the shared rules on evidence, approval, review and the language of work and agent-to-agent communication.
 The primary agent receives both files; the addendum supplements the common rules.
 
 This split follows the [local delegation policy](delegation.md#one-coordinator-two-audiences).
@@ -156,7 +165,7 @@ Project replacement is outside the operating model, so there is no fallback load
 
 ### Skills and context lifetime
 
-Pi and the configured child skill catalogs initially advertise metadata, not full procedure bodies. A matching task or a surviving read instruction still needs the model to read the skill. A skill catalog entry therefore differs from automatically delivered common policy.
+Pi advertises skills by name, description and location. A catalog entry helps the agent find a skill but does not supply its instructions. Unlike automatically delivered common policy, the skill text must be loaded if the current context lacks it and the work requires it.
 
 The `ck-task-workflow` and `ck-delegation` read triggers are in the primary APPEND, not shared AGENTS.
 Default child catalogs omit both skills.
@@ -166,19 +175,45 @@ Catalog omission alone is not an instruction filter or a barrier to reading a kn
 Skill bodies and task briefs are conversation content and can leave context.
 The primary profile keeps important decisions in system context independently of those reads.
 For example, after a long run, the parent still has the rules for checking evidence, continuing authorized stages and handling a run timeout.
-It re-reads any missing method or applicable reference before continuing.
-Re-reading the method does not recover the original assignment, evidence or decisions.
+Before deciding or continuing, the parent loads any missing [skill text and reference sections needed for that step](../../agent/skills/ck-delegation/README.md#what-to-load-before-deciding-or-continuing).
+Loading the method does not recover the original assignment, evidence or decisions.
 
 ## Decisions and delegated authority
 
+The [independent judgment rule](../../agent/AGENTS.md#independent-judgment) refers to the requester because a mistaken premise can come from the operator or a supervisor.
+Who assigned the work determines where to raise the concern.
+Who has authority over the decision determines who can resolve it.
+
+Evidence against a claim may be the requested result when the assignment is to evaluate that claim.
+If further work relies on the claim, the same evidence calls the basis for that work into question.
+The executor explains the consequences and proposes a resolution before proceeding on that basis.
+New information from a supervisor or the operator can change the conclusion; repeating an instruction does not establish its premise.
+An authorized decision can settle a trade-off without settling a factual disagreement.
+
 The shared policy preserves operator decision rights while routing questions to the appropriate recipient:
 
-1. The primary asks the operator about decisions reserved to the human.
-2. A child requests a decision from its supervising parent through the supported `contact_supervisor` channel. If the required channel is unavailable, it reports the blocker rather than inventing permission or speaking to the operator through another interface.
-3. The parent may resolve questions within already approved/delegated authority. It takes reserved decisions to the operator rather than treating parenthood as blanket approval authority.
-4. The child continues affected work after receiving the scoped decision. A progress receipt or tool acknowledgement is not that decision.
+1. The coordinator asks the operator to make decisions that require human approval.
+2. A native child requests a decision from its supervising parent through `contact_supervisor`.
+   A separate session working under a coordinator contacts that coordinator through `pi-intercom`.
+   If the required channel is unavailable, the executor reports the blocker rather than inventing permission or bypassing the supervisor.
+3. A supervisor can resolve questions within its existing authority.
+   Assigning the work does not confer the [operator's approval rights](../../agent/AGENTS.md#working-style).
+4. The executor continues the affected work after receiving the scoped decision.
+   A progress receipt or tool acknowledgement is not that decision.
 
 This routing does not expand read/write/shell/nesting permissions. Detailed validation methods remain conditional on the role's assignment and capabilities; unavailable required checks remain explicit gaps rather than fictional passes.
+
+### Decisions on review findings
+
+The [primary agent](../../agent/APPEND_SYSTEM.md) receives the operator’s decision directly.
+Recording its scope helps later reviewers distinguish an accepted limitation from a new defect.
+For example, accepting a delay during startup does not settle a report of the same delay during normal operation.
+
+The [shared review rules](../../agent/AGENTS.md#review-handling) apply to whoever evaluates the next finding.
+A fresh reviewer does not inherit the discussion, so the [delegation brief](../../agent/skills/ck-delegation/SKILL.md#brief-the-child) supplies relevant prior decisions and their scope.
+
+The recording requirement concerns explicit decisions on findings, not every instruction the operator gives.
+It requires no separate journal and leaves the [task workflow](../../agent/skills/ck-task-workflow/SKILL.md#execute-and-maintain-task-state) responsible for tracking material task decisions.
 
 ## Why this architecture was selected
 

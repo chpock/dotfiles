@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Code comments and project documentation explain their subject to readers who did not participate in the development conversation. They preserve useful knowledge about behavior, constraints and reasons without requiring access to an agent's task history.
+Code comments are part of the project's documentation. They preserve the knowledge a maintainer would otherwise have to reconstruct to understand or safely change the code. Both comments and project documentation must make sense to readers who did not participate in the development conversation.
 
-The authoritative instruction is in the global [`AGENTS.md`, Code and validation](../../agent/AGENTS.md#code-and-validation). That instruction is self-contained. This document explains the problem, interpretation, examples and supporting sources; reading it is not a prerequisite for following the instruction.
+Two adjacent rules in the global [`AGENTS.md`, Code and validation](../../agent/AGENTS.md#code-and-validation) address different failures. The first determines [when an explanation is needed in the code](#writing-code-comments) and how to keep it useful. The second [separates knowledge of the subject from narration of the task](#the-governing-distinction). Both rules are self-contained; this guide explains their rationale and examples.
 
 ## Problem and motivation
 
@@ -31,7 +31,7 @@ A sentence belongs in a maintained artifact when it helps the intended reader un
 | Information | Appropriate destination |
 | --- | --- |
 | A component's purpose, behavior, interface, invariant or limitation | Relevant code documentation or project guide |
-| A non-obvious reason the implementation must preserve a property | A nearby code comment or appropriate design explanation |
+| A mechanism, interaction or design constraint that a maintainer cannot readily infer | A comment where the reader needs that knowledge; a design record can carry the wider rationale |
 | A setting's effect, omission behavior, scope or operational requirement | Its configuration reference or relevant operating procedure |
 | A requirement or material trade-off underlying a design choice | The relevant design document or decision record |
 | The agent's edits, task progress, review disposition or checks performed | Operator communication or a task report |
@@ -42,7 +42,40 @@ Task reports are a separate artifact category, even though they may also use Mar
 
 ## Writing code comments
 
-A code comment supplies useful information that the code alone cannot communicate, such as an invariant, external constraint, failure mode or non-obvious reason. API documentation can describe purpose, inputs, outputs, errors and usage. The existing instruction to comment only when the reason is non-obvious continues to govern whether an implementation comment is needed at all.
+### What a maintainer would have to reconstruct
+
+The author has just traced the calls, worked through the algorithm and evaluated alternatives. That knowledge can make the result seem obvious. A maintainer opening the file later, including the same author, may see only a series of individually clear operations.
+
+Ask: **What would the reader have to work out again to understand or safely change this code?** A fact can be recoverable from the source and still take considerable effort to reconstruct. A reader might have to simulate a sequence of operations, follow calls across several files or rediscover why an attractive optimization would change behavior.
+
+“Comment only when the reason is non-obvious” permits silence even when an explanation is missing. It also leaves out mechanisms that are hard to follow even when the reasons for using them are obvious. “Add comments wherever” makes an explanation necessary in each such case. The aim is to close gaps in understanding, not to reach a comment count or annotate every function.
+
+### Explain the mechanism at the level the reader needs
+
+An interface comment tells a caller what to expect without having to read the implementation. It can describe purpose, inputs, results, errors or usage. An implementation comment helps the person working on the mechanism itself. One overview before a block can explain how its steps fit together more clearly than a note on each statement.
+
+Consider two examples from [Salvatore Sanfilippo's discussion of Redis comments](https://antirez.com/news/124), both from revision `32e0d237`:
+
+- **How it works.** In [`luaSortArray`](https://github.com/redis/redis/blob/32e0d237/src/scripting.c), comments show the Lua stack at intermediate steps. The reader can see which value a negative stack index selects without replaying every preceding call. Rephrasing each push or pop would leave that work to the reader.
+- **Why the order matters.** In [`activeExpireCycle`](https://github.com/redis/redis/blob/32e0d237/src/expire.c), `current_db++` needs no translation. The comment explains that advancing the cursor before processing the current database lets the next call start with the next database even if the current one uses up the time budget.
+
+“Explain why, not what” guards against paraphrasing statements but misses the first example. Clear names and structure help readers follow the operations. They do not necessarily reveal the state those operations produce together or the assumptions shared by several components. Improving the code and documenting what remains implicit serve different needs.
+
+### Explain the constraint behind a surprising choice
+
+Suppose removing a listener during dispatch must not prevent it from receiving the current event. Copying the list on every dispatch looks wasteful until the reader knows what a callback can do:
+
+```ts
+// A callback can unsubscribe a later listener. Take a snapshot so the
+// removal affects only future events.
+for (const listener of [...listeners]) listener(event);
+```
+
+“Copy the listeners” repeats the code. “Needed for correctness” asserts a benefit without explaining it. The useful comment connects the callback's behavior to the delivery guarantee. A maintainer can now judge whether a cheaper implementation would preserve that guarantee.
+
+A surprising choice is a reason to check the evidence, not a license to invent a justification. If the reason is unknown, distinguish the observable effect from assumptions about intent. A comment cannot make an actual defect correct.
+
+### Preserve the reason, not the conversation
 
 Comments explain the resulting implementation, not the sequence of attempts that produced it. A rejected alternative can still matter when its concrete limitation explains why an apparently simpler change would be incorrect; retain that limitation rather than the story of trying and rejecting it.
 
@@ -55,6 +88,14 @@ For example, a relevant comment could be:
 The comment identifies the purpose of the lifetime choice. “We enabled keep-alive after the operator requested persistent analysis” instead records the conversation and leaves the technical requirement less direct.
 
 Removing first-person language is not enough. “The lifetime issue was fixed during review” is still a review-status statement. If no useful explanation remains after removing the narrative, the added comment may be unnecessary.
+
+### Follow project conventions and keep comments accurate
+
+Explicit project rules determine such matters as which interfaces need documentation, where it belongs and what form it takes. Where a rule leaves a question open, look for a consistent pattern in code with the same role. Comments on comparable public methods can show how the project documents return values and errors; an unrelated private helper is weak evidence for that convention.
+
+An isolated example or a lack of nearby comments does not establish a ban. A file full of straightforward operations may have needed no explanation until a change introduced a dependency on callback order. Match the established way of explaining comparable dependencies rather than copying the density of comments.
+
+A stale comment can lead a maintainer to rely on a guarantee that no longer holds. If removing a listener should stop delivery immediately, a promise of delivery for the current event would be misleading, even in an untouched interface comment. Correct or remove explanations the change invalidates, preserving any constraints that still hold. This does not call for unrelated comment cleanup.
 
 ## Writing project documentation
 
@@ -109,7 +150,9 @@ Product validation instructions and task validation results are different. A tes
 
 ## A practical editorial test
 
-A useful review asks:
+For code, look for missing explanations as well as unnecessary ones. What would a maintainer have to reconstruct, and which comments could lead them to rely on a guarantee the implementation no longer makes? A review confined to newly written comments misses both omissions and stale explanations elsewhere.
+
+For each passage, ask:
 
 1. Can the intended reader understand the passage without the task conversation or the diff?
 2. Does it explain the subject, a relevant constraint/reason, or a repeatable procedure?
@@ -122,13 +165,27 @@ A passage that only reports task execution belongs in communication or a task re
 
 ## Why the rule is short and self-contained
 
-The global instruction combines a positive target—write for readers without the conversation—with a concrete destination for task narration. It is applicable at the point of writing a comment or document without requiring a separately selected skill, another guide read, or recollection of a prior correction in chat.
+The shared rules keep the maintainer's test, the guard against obvious restatements and the distinction between subject and task together. A fixed length limit could crowd out a necessary explanation. A catalog of comment types could encourage boilerplate or suggest that an unlisted case needs no explanation. The rules instead apply at the point of writing without requiring a separate skill or guide read.
 
 The local [`writing-for-agents` guidance](../../../.agents/skills/writing-for-agents/SKILL.md) favors explicit target behavior, a concrete guardrail where needed, and minimal always-loaded context. Those principles motivate keeping the operative rule in `AGENTS.md` while this reference carries the examples, distinctions and source discussion. The detailed wording remains a local synthesis rather than a quoted external standard.
 
 ## Sources and their scope
 
 The following are primary-source examples and writing guidance. Repository instruction files express their own maintainers' conventions, not universal requirements for every project. Their broader rules are not adopted wholesale here.
+
+### Explaining mechanisms, interactions and choices
+
+[Google's C++ guide on function definitions](https://google.github.io/styleguide/cppguide.html#function-definitions) recommends explaining how a tricky function works, for example by outlining the steps or giving the reason for choosing one implementation over another. LLVM discourages [describing individual operations](https://llvm.org/docs/CodingStandards.html#commenting) while asking for [class overviews](https://llvm.org/docs/CodingStandards.html#class-overviews) that explain how a class works. The distinction is the level of explanation.
+
+[Valkey's agent instructions](https://github.com/valkey-io/valkey/blob/unstable/AGENTS.md#code-style) pair non-obvious behavior with rationale. Its [development guide](https://github.com/valkey-io/valkey/blob/unstable/DEVELOPMENT_GUIDE.md#general-style-guidelines) separately describes what callers should learn without reading a function's body. [Grafana](https://github.com/grafana/grafana/blob/main/AGENTS.md#comments) asks what a reader needs to know to change the code safely. The local rule makes that knowledge a reason to add a missing comment, not just a condition for allowing one.
+
+The [uv instructions](https://github.com/astral-sh/uv/blob/main/AGENTS.md) connect a constraint to the code's response. For tests, they suggest explaining a dependency on earlier setup rather than restating the assertion.
+
+### Local conventions and maintenance
+
+[Ruff](https://github.com/astral-sh/ruff/blob/main/AGENTS.md#development-guidelines) asks contributors to check neighboring files for style and explain invariants to a first-time reader. [PEP 8](https://peps.python.org/pep-0008/#comments) warns that comments contradicting the code are worse than no comments and calls for updating them with the code.
+
+Two narrower conventions illustrate the limits of borrowing another project's rules. [Zed](https://github.com/zed-industries/zed/blob/main/AGENTS.md#rust-coding-guidelines) restricts comments to a non-obvious reason. [Raven](https://github.com/EverMind-AI/Raven/blob/main/AGENTS.md#1-code-comments) explicitly prohibits adding an inline comment where neighboring code has none. Neither restriction is a general default here.
 
 ### Kodi: comments independent of agent iteration history
 
@@ -160,11 +217,11 @@ Its examples discourage “now uses,” “was previously” and “after the re
 
 > **Comments say why, not what.** Doc comments state *what* concisely; other comments only explain the non-obvious. No change history in comments. Most code needs none.
 
-This supports the existing distinction between API contracts and non-obvious implementation reasons. It does not imply that an API docstring should omit its purpose or behavior.
+The distinction between API contracts and implementation comments is useful. The slogan is too narrow as a general rule: a reader may understand the purpose of an algorithm without being able to follow how it works.
 
 ### Google engineering practices: preserve useful reasons and API contracts
 
-[Google, What to look for in a code review — Comments](https://google.github.io/eng-practices/review/reviewer/looking-for.html#comments) says comments are usually useful when they explain **why** code exists, including information the code cannot express by itself. It separately identifies class, module and function documentation as describing purpose, usage and behavior.
+[Google, What to look for in a code review — Comments](https://google.github.io/eng-practices/review/reviewer/looking-for.html#comments) emphasizes **why** code exists but also recognizes that readers may need help following a regular expression or complex algorithm. It separately identifies class, module and function documentation as describing purpose, usage and behavior.
 
 This is a necessary complement to “no history”: removing task narration must not remove the reason a constraint exists. The same guide's [Documentation](https://google.github.io/eng-practices/review/reviewer/looking-for.html#documentation) section calls for documentation to remain aligned with code changes.
 

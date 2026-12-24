@@ -1,6 +1,10 @@
 # Language of work and operator discussion
 
-The operator gives tasks in Russian and has sometimes received work in Russian without asking for it. Discussing a task in Russian should not require adding “write it in English” to every request. The [language rules in the shared `AGENTS.md`](../../agent/AGENTS.md#working-style) distinguish the discussion from the work.
+The operator gives tasks in Russian and has sometimes received work in Russian without asking for it.
+Discussing a task in Russian should not require adding “write it in English” to every request.
+
+The [shared instructions](../../agent/AGENTS.md#working-style) govern the language of files, standalone artifacts and communication between agents.
+The [primary profile](../../agent/APPEND_SYSTEM.md) lets the agent use the conversation language for discussion and status updates with the operator.
 
 ## Why the distinction is about purpose
 
@@ -14,10 +18,24 @@ The agent later suggested it may have treated the report as part of its message 
 
 ## What establishes another language
 
-An explicit language request takes priority for the work it names. “Discuss the plan in Russian” does not specify the plan’s language; “write the plan in Russian” does. Requiring an explicit request for every exception, however, would put English text in existing translations. Conversely, referring to an “established language” without saying what establishes it leaves room to mistake the operator’s Russian for a project convention.
+“First applicable” gives an explicit language request priority for the work it names.
+“Discuss the plan in Russian” does not specify the plan’s language; “write the plan in Russian” does.
+
+Requiring an explicit request for every exception would put English text in existing translations.
+Conversely, referring to an “established language” without saying what establishes it leaves room to mistake the operator’s Russian for a project convention.
 
 The evidence must apply to the particular work. The text being edited can establish the language on its own: a new paragraph in a German README belongs in German even without a comparable file or locale marker. A project rule can set the language even for a new document. Comparable guides in the same documentation set can show that convention; an unrelated translation cannot. In an English-language project, `locales/ru.json` calls for Russian strings, not Russian code comments.
 
+The rule lists all grounds for choosing a language before falling back to English.
+The language of the conversation needs no separate exclusion because it is not one of those grounds.
+
 A useful check is to translate the request into English without changing its meaning. Would the reason to use Russian remain? A request for a Russian plan or a `ru` locale marker survives that check. For a new project or a standalone plan with neither an explicit language request nor such evidence, English is required.
 
-Agent-to-agent communication stays separate because it has no language exceptions: even when the requested result is a Russian translation, the assignment to a subagent is in English.
+## Why the recipient matters
+
+A progress report to a supervisor is also a status update.
+An exception for “status updates” without a named recipient could therefore suggest that a subagent may switch languages.
+Naming the operator keeps the exception clear even when a [forked child](instruction-layers.md#fork-is-not-fresh-context-isolation) sees the primary profile.
+
+Agents always communicate with each other in English.
+For example, when the operator requests a Russian translation, the assignment and the subagent’s progress updates are in English, but the translation is in Russian.

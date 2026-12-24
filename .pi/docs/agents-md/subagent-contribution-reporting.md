@@ -2,14 +2,10 @@
 
 ## Purpose and ownership
 
-The operator wants control over how a set of possible solutions becomes the selected direction, not only a polished final recommendation. Consultation can improve a conclusion while hiding the alternatives that preceded it: the parent absorbs an advisor's argument, presents the revised answer, and leaves the operator unable to see or reconsider the earlier options.
+The report helps the operator answer two questions:
 
-The reporting policy preserves that decision-level history and makes each advisor's contribution visible. It serves four goals:
-
-- Keep the original proposal and considered alternatives available, including options later rejected.
-- Attribute new ideas, evidence, arguments, and objections to their actual sources.
-- Let the operator assess rejected ideas against their own priorities and steer subsequent work.
-- Make delegation useful to evaluate: new information, confirmation of known information, and incomplete work are distinguishable outcomes.
+- **Which option should we choose?** The operator needs to see the alternatives, the evidence and the arguments on each side, including those the primary agent rejected. The operator may know something the agents missed or attach different weight to a trade-off.
+- **What did each consultation contribute?** The operator needs to distinguish a new idea or argument, an independent check and a repetition of supplied information. Across consultations, these distinctions help the operator decide whether to change how subagents are used or which models they use.
 
 The operative instructions live in [`agent/APPEND_SYSTEM.md`, Subagent contribution reporting](../../agent/APPEND_SYSTEM.md#subagent-contribution-reporting). This guide explains their purpose and operation; it is not another rule source or a required read before every consultation. The [instruction-layer guide](instruction-layers.md#content-ownership) explains primary/shared ownership.
 
@@ -17,11 +13,13 @@ The reporting duty belongs to the primary agent requesting analysis, design, res
 
 ## The problem the report addresses
 
-Existing [Review handling](../../agent/AGENTS.md#review-handling) rules already require checking findings and reporting their dispositions. That establishes whether a claim should be accepted, rejected, deferred, or left unresolved. It does not by itself preserve the starting recommendation, identify every contributor, or explain whether an advisor added anything new.
+A final recommendation can hide how the choice narrowed. If the primary agent adopts one advisor's proposal and omits the earlier alternatives, the operator cannot reconsider them or tell who supplied the decisive argument. A list of advisors' conclusions has the opposite problem: it leaves the operator to reconstruct the comparison and the primary agent's judgment.
 
-Reporting only accepted findings also hides potentially useful alternatives. A rejected proposal may be unsuitable under the current constraints yet reveal a direction the operator would prefer under different priorities. Making that proposal visible does not make its supporting claims true or authorize changing the constraints.
+[Assessing advice](delegation.md#assessing-subagent-advice) determines what the parent can rely on. Reporting explains what each subagent contributed and how the parent used it. A parent could correctly attribute a recommendation and still act on a false premise. It could also verify a new fact but omit the alternative that fact ruled out. The operator needs both the assessment and the comparison.
 
-Novelty, correctness, usefulness, and completeness are different properties. New information may support an unchanged recommendation. A repeated argument may provide confirmation without adding information. An unsupported new claim still needs assessment. A partial response may contain a useful discovery while leaving the assigned question unresolved. A failed run alone does not establish a defect in the agent's instructions.
+[Review handling](../../agent/AGENTS.md#review-handling) already requires checking findings and reporting the outcome and rationale for each. A proposed alternative need not be a finding: two designs can both meet the requirements. The operator still needs to know why the primary agent prefers one. Conversely, explaining a preference does not discharge the duty to verify an actual finding.
+
+Novelty, correctness, usefulness, and completeness are different properties. A reviewer can confirm the original conclusion by checking an assumption the parent had not verified. Repeating the assumption leaves it unverified. An unsupported new claim still needs assessment. A partial response may contain a useful discovery while leaving the assigned question unresolved. A failed run alone does not establish a defect in the agent's instructions.
 
 ## How the instructions work
 
@@ -35,19 +33,27 @@ The record concerns proposals, evidence, and short reasons, rather than a transc
 
 ### After assessment: explain contributions and the outcome
 
-The operator-facing comparison has three parts:
+The primary agent presents three parts in this order:
 
 | Part | Information it preserves |
 | --- | --- |
-| **Before** | The starting position and alternatives, including options dropped after consultation. |
-| **Contributions** | What each subagent actually added relative to the baseline and supplied context, together with the assessment and disposition required by Review handling. Rejected or unresolved contributions remain visible. |
-| **After** | The current recommendation, what changed or remained and why, and any new synthesis developed by the parent from the contributions. |
+| **Before** | The primary agent's initial position, reasons, key evidence and considered alternatives, including those later dropped. If there was no position yet, say so. |
+| **Contributions** | Each named subagent's new options, evidence, arguments or objections, what it independently checked and what it merely repeated. Rejected contributions and disagreements remain visible. |
+| **Synthesis** | How all distinct options compare, what the primary agent recommends or rejects and why, which contributions informed its conclusions and what changed or stayed the same. |
 
-Attribution comes from the actual responses, not from an advisor's claim of originality or the parent's recollection of the final answer. An idea already in the baseline or supplied context is not a new discovery merely because an advisor repeats it. A new source or argument can still be a contribution when the conclusion was already known.
+The subagent's name identifies the source. The parent compares the actual reply with what it already knew and what it supplied to that subagent. That comparison does not require a recap of the assignment, role or model in the report.
+
+For example, if the parent supplies two options and an advisor prefers the second, the advisor did not originate that option. A new reason for preferring it belongs to the advisor. If the advisor's conclusion conflicts with its own supporting argument, reporting just the conclusion would hide information the operator needs to assess the advice.
 
 Matching contributions can be grouped, with all contributors named. Different assessments remain visible rather than being flattened into apparent agreement. If multiple advisors supply the same new finding, grouping avoids repetition without assigning exclusive credit to whichever response arrived first.
 
-The parent may construct a further option from several inputs. The report identifies that synthesis as the parent's and names the contributions it uses, rather than assigning the whole result to one advisor. Gaps in the baseline, attribution, or assessment remain explicit.
+The parent may construct a further option from several inputs. The report identifies that synthesis as the parent's and names the contributions it uses, rather than assigning the whole result to one advisor. Gaps in the starting record, attribution or assessment remain explicit.
+
+For example, a report on a hypothetical import could read:
+
+1. **Before:** I preferred one request per record so I could tell which records failed. Sending all records together would reduce the request count, but I did not know the service's limits or how it reported failures.
+2. **Contributions:** `researcher` found a documented limit of 100 records per request and a separate result for each record. `reviewer` independently confirmed the limit in the server code. `second-opinion` repeated my concern about failures without checking it or adding information.
+3. **Synthesis:** I now recommend batches of up to 100 records. A single request cannot cover a larger import. Batching adds grouping logic but reduces the request count compared with individual requests, and the per-record results still identify failures.
 
 ### No new information and incomplete work
 
@@ -61,7 +67,8 @@ The following are illustrative reporting cases, not measurements or reports from
 | --- | --- |
 | An advisor proposes a new option that violates a verified requirement | The option, its source, and why it was rejected; the proposal remains visible. |
 | An advisor supplies new evidence supporting the original recommendation | The new evidence and its source, while stating that the recommendation is unchanged. |
-| An advisor confirms the supplied reasoning without adding evidence or arguments | The named advisor added no new information and confirmed the existing position within the stated scope. |
+| An advisor independently checks a supplied claim and confirms it | Name the advisor, what it checked and what it confirmed. Credit any new evidence even if the conclusion is unchanged. |
+| An advisor repeats the supplied reasoning without checking it or adding new information | Name the advisor and identify the repetition. Agreement alone does not establish an independent check. |
 | Two advisors independently report the same new issue | One grouped issue credited to both, with any disagreement about its significance preserved. |
 | An advisor returns one usable finding but cannot finish the assigned inspection | The finding and its disposition, plus the incomplete coverage; neither replaces the other. |
 | A consultation fails before producing an assessment | No assessment was obtained; no finding of correctness or completeness is inferred. |
@@ -74,11 +81,11 @@ The operator sees it before the parent acts on changes that require approval und
 
 ## Why this form was selected
 
-A final synthesis alone is compact but hides earlier options and the source of changes. Ordinary finding-disposition reports remain necessary, but do not replace the before/contributions/after comparison.
+Starting with **Before** lets the operator assess the primary agent's judgment before seeing the advice. The **Contributions** section shows what the consultations added. **Synthesis** asks for more than a description of the final state: the parent weighs all the options, connects specific contributions to its conclusions and explains its choices. The order matters; the report need not use a fixed table or repeat an argument under each advisor's name.
 
 Full transcripts or a compulsory separate idea journal would add volume and maintenance without necessarily making the decision easier to steer. The selected form preserves distinct options and arguments in concise summaries, groups repetition without losing attribution, and works in the conversation or an existing task record.
 
-The wording follows `writing-for-agents`: a pre-consultation step with a concrete baseline, a post-assessment report with identifiable contents, and explicit handling of no-new-information and incomplete outcomes. Shared verification and disposition duties remain in AGENTS rather than being redefined in the primary profile.
+The [shared and primary instructions](instruction-layers.md#content-ownership) reach the primary agent together. The reporting section therefore explains what to show about the choice itself without repeating or pointing back to the shared rules for findings. Those rules apply to findings regardless of who raised them. Reporting an alternative neither establishes that its supporting claims are true nor authorizes a change of constraints.
 
 ## Boundaries and activation
 

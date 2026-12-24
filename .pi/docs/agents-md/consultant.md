@@ -10,10 +10,10 @@ The distinction from `second-opinion` is resource governance, not a claim that t
 
 | Location | Responsibility |
 | --- | --- |
-| [Primary APPEND: Consultant](../../agent/APPEND_SYSTEM.md#consultant) | Operative authorization, selective use, revocation, and consultation-continuation rules. |
+| [Primary APPEND: Consultant](../../agent/APPEND_SYSTEM.md#consultant) | Operative rules for authorization, selective use and continuation. |
 | [Consultant role](../../agent/agents/consultant.md) | Advisory method, treatment of follow-up evidence, response shape, and inspection-only authority. |
 | [Subagent configuration](../pi-subagents.md#operator-authorized-consultant) and [`agent/settings.json`](../../agent/settings.json) | Selected model/thinking, providers, permissions, context, and native continuation mechanics. |
-| [Shared AGENTS](../../agent/AGENTS.md#review-handling) and [consultation reporting](subagent-contribution-reporting.md) | Verification, finding dispositions, operator decisions, and attribution of advisory contributions. |
+| [Primary APPEND: Delegation](../../agent/APPEND_SYSTEM.md#delegation), [shared AGENTS](../../agent/AGENTS.md#review-handling) and [consultation reporting](subagent-contribution-reporting.md) | Assessment of advice, finding dispositions, application of [prior review decisions](instruction-layers.md#decisions-on-review-findings) within scope, and attribution of advisory contributions. |
 
 This guide explains the policy and its rationale; it is not a second operative instruction body. Parent coordination belongs in APPEND, following the [instruction-layer design](instruction-layers.md#primary-append_systemmd), rather than in every child's shared AGENTS context.
 
@@ -26,22 +26,30 @@ Natural-language instructions express the permission; there is no command phrase
 | “Use consultant in your work.” | Session-scoped authorization until revoked. |
 | “Use consultant for task X.” | Authorization for needed consultations during X, not neighboring tasks; exhausted when X ends. |
 | “Do not use consultant for this task.” | A task-specific exclusion, including within a broader session grant. |
-| “Stop using consultant.” | Revocation of the applicable permission, including further follow-ups and affected active runs. |
-| “Create/configure the consultant profile.” | Configuration work only, not permission to consume its model allowance. |
+| “Stop using consultant.” | Revokes permission for further requests in the affected scope, including follow-ups. |
+| “Create/configure the consultant profile.” | Permission to configure the role, not to use it. |
 
-The parent's brief scope confirmation lets the operator correct a misunderstanding before resource use. Within a clear grant, the parent selects useful consultations without seeking approval for each call. A retained conversation is not a standing permission, and routing the same model through another role does not bypass the grant boundary. An unclear grant must be resolved from the original instruction or with the operator; the profile does not create a blanket authorization for future sessions or tasks.
+Authorization applies to the `consultant` role. Extending it to the underlying model could prompt the parent to compare model assignments on every delegation. For example, `reviewer` [inherits the parent's model](../pi-subagents.md#model-and-thinking-choices). The parent can request a review without checking whether that model matches the consultant's.
 
-Revocation stops resource use, not the existence of past advice. It does not require deleting history or permanently retiring a completed conversation. A later valid grant may permit continuation when the runtime still supports it; an actively stopped run has the separate native limitation described in the [runtime guide](../pi-subagents.md#continuing-a-consultation).
+Before the first call under each grant, the parent briefly states the scope. If the operator authorized one task but the parent announces session-wide use, the operator can correct the misunderstanding before the call consumes any allowance.
+
+The parent resolves any uncertainty from the original instruction or with the operator. Within a clear grant, the parent selects useful consultations without seeking approval for each call. A retained conversation is not a standing permission.
+
+The same authorization rule covers both starting a consultation and continuing one, so APPEND needs no separate revocation rule. Revocation alone requires no action on a run already in progress. The operator accepts that the run may finish and consume more of the allowance. An explicit request to [stop the run](../pi-subagents.md#continuing-a-consultation) is a separate instruction.
 
 ## Selective use without losing blind-spot detection
 
-Authorization and invocation are separate decisions. A session grant makes the resource available; it does not establish that every question merits consultation. Bounded consequential choices, competing approaches, uncertain framing, and material new evidence are useful occasions. Repeating an unchanged review until advisors agree spends the allowance without establishing correctness.
+The operator decides whether to authorize `consultant`. The parent decides which questions merit a call. Even with permission for the whole session, each consultation addresses a specific question. For example, the parent might ask which of two designs meets a compatibility requirement. Evidence that a supported client lacks a required feature could change the answer and justify a follow-up. Repeating an unchanged review until advisors agree spends the allowance without establishing correctness.
 
 The parent need not first identify a specific blind spot. Requiring a suspected defect would make the consultant least useful when the parent's confidence hides a flawed premise. The assignment can ask whether the question itself, its constraints, or the proposed direction are right.
 
-Continuity serves a different purpose from fresh independent review. Reusing a related consultation preserves the facts and arguments behind earlier advice; explicitly identifying superseded premises avoids carrying old conclusions forward as facts. Unrelated work and an expressly requested independent reassessment call for a fresh consultation. The [native resume contract](../pi-subagents.md#continuing-a-consultation) owns the mechanics and retention limits, not a permanently running process.
+A consultant session preserves the conversation, including the reasoning behind earlier advice. For a related question, the parent supplies new facts and changed constraints and identifies which assumptions no longer hold. In the compatibility example, the consultant needs to know that the earlier assumption about client support was wrong. Unrelated work starts fresh to avoid carrying over irrelevant premises. An explicitly requested independent reassessment starts fresh even on the same question, so the earlier answer does not frame the new assessment.
 
-The consultant can serve an oracle-like advisory need within an active grant. It neither replaces mandatory `second-opinion` consultations nor adds itself to their companion-role trigger list. Existing [consultation reporting](subagent-contribution-reporting.md) applies generically: preserve the parent's baseline, distinguish the consultant's actual additions from confirmations, retain alternatives not adopted, and explain the resulting position after independent verification.
+APPEND specifies when to reuse the session. The [tool descriptions](../../agent/npm/node_modules/pi-subagents/docs/tool-reference.md#the-nine-tools) already tell the parent when to steer or resume and which run ID to use next. A [resume](../pi-subagents.md#continuing-a-consultation) starts a new run in the same session. If the session is unavailable, the parent tells the operator because a new session lacks the original exchange.
+
+Within an active grant, the consultant can advise on questions the parent might otherwise put to `oracle`. The [second-opinion rule](../../agent/APPEND_SYSTEM.md#independent-second-opinion) names a specific role. For example, a design with interdependent decisions still requires `second-opinion` even if `consultant` has already reviewed it. Calling `consultant` alone does not trigger a mandatory second opinion.
+
+The general rules for [assessing subagent advice](delegation.md#assessing-subagent-advice), [handling findings](../../agent/AGENTS.md#review-handling) and [reporting contributions](subagent-contribution-reporting.md) already cover consultant advice. Repeating them in the Consultant section would add no duty and could leave two versions to reconcile when a general rule changes.
 
 ## Selected mechanism and alternatives
 

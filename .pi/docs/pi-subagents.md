@@ -64,7 +64,7 @@ MCP is an additional provider for all active native roles; its wiring is defined
 
 ### Instruction inheritance and primary-only text
 
-The [global `AGENTS.md`](../agent/AGENTS.md) supplies shared policy and [child responsibilities](../agent/AGENTS.md#subagent-responsibilities).
+The [global `AGENTS.md`](../agent/AGENTS.md) supplies shared policy, including the rules for [supervised work](../agent/AGENTS.md#supervised-work).
 The [primary profile](../agent/APPEND_SYSTEM.md) supplies delegation and peer coordination rules, skill triggers, absolute-path handoffs, consultation and reporting policies, and scoped consultant authorization.
 The [design guide](agents-md/instruction-layers.md#purpose-and-selected-architecture) explains content ownership, rationale and alternatives.
 Effective child loading follows the inheritance and fresh/fork rules below.
@@ -134,7 +134,7 @@ The table is parent launch policy, not a claim that every row is a shipped defau
 
 Routine research and high-consequence analytical research are different assignments even when they use the same role. Model/depth changes must match the task, not just the role name. Narrow verification after a fix to the affected behavior and its blast radius; do not restart identical full reviews automatically.
 
-The primary profile owns [operator-facing subagent contribution reporting](../agent/APPEND_SYSTEM.md#subagent-contribution-reporting). Its [explanatory guide](agents-md/subagent-contribution-reporting.md) covers preservation of alternatives, contribution attribution and reporting outcomes without changing role configuration.
+The primary profile separates [assessing subagent advice](../agent/APPEND_SYSTEM.md#delegation) from [reporting contributions](../agent/APPEND_SYSTEM.md#subagent-contribution-reporting). The [delegation guide](agents-md/delegation.md#assessing-subagent-advice) explains how the parent evaluates the reply regardless of role. The [reporting guide](agents-md/subagent-contribution-reporting.md) covers preservation of alternatives, contribution attribution and reporting outcomes.
 
 ### Single coordinator
 
@@ -164,7 +164,7 @@ Worker declares `acceptanceRole: writer`, default reads of `context.md` and `pla
 
 [`second-opinion`](../agent/agents/second-opinion.md) is a custom advisory inspector, not an additional implementation agent or an automatic replacement for another specialist role. Its prompt applies evidence and decision discipline to questions outside software as well as technical work. It tests the strongest supported case and material challenge, compares relevant options against the same constraints, and identifies what the parent must verify. Agreement is legitimate; producing objections is not a success metric.
 
-The [primary profile](../agent/APPEND_SYSTEM.md#independent-second-opinion) owns invocation conditions, required companion launches and parent verification. The [consultation policy decision](agents-md/second-opinion.md) records the operator's goal of more selective use, the positive task-based conditions, changes to the companion list, and the alternatives examined with Fable. Keep the operative rules in the primary profile rather than duplicating them here. This is prompt policy, not a scheduler hook or a guarantee of model compliance; [project APPEND replacement and fork limits](agents-md/instruction-layers.md#project-append-replacement) remain.
+The [role-specific instructions](../agent/APPEND_SYSTEM.md#independent-second-opinion) govern invocation, required companion launches, briefing and failure handling. The parent [assesses the reply](../agent/APPEND_SYSTEM.md#delegation) under the same rule as other subagent advice. The [consultation policy decision](agents-md/second-opinion.md) records the operator's goal of more selective use, the positive task-based conditions, changes to the companion list, and the alternatives examined with Fable. Keep the operative rules in the primary profile rather than duplicating them here. This is prompt policy, not a scheduler hook or a guarantee of model compliance; [project APPEND replacement and fork limits](agents-md/instruction-layers.md#project-append-replacement) remain.
 
 The role uses fresh context, retained shared instructions and no ambient skill inheritance. Its selected catalog contains `codebase-design` and `ck-repowise`. The latter supplies activity-selected cases rather than separately assigned vendor workflows. Bodies load only for matching tasks; unrelated questions continue to use its general advisory method. The parent supplies the question, approved decisions, constraints, evidence anchors and current rationale; fresh context does not reconstruct omitted history. Its explicit tools allow AFT-backed file/structural inspection, Magic Context retrieval and own-session reduction, web research/source inspection, the common MCP gateway and supervisor questions, without shell, file-edit or delegation tools. MCP access does not authorize mutating services or index creation/updates. `acceptanceRole: read-only` declares acceptance behavior; the tool allowlist supplies the capability boundary. Neither is an operating-system sandbox, and framework artifacts or web caches can still be written by the runtime. Return findings in the final response for managed persistence rather than granting a write tool for reports.
 
@@ -233,7 +233,7 @@ Report missing history or refused continuation rather than presenting a fresh fa
 
 Normal completion leaves the conversation available without a running process.
 `subagent_stop` without `interrupt: true` ends a direct child permanently.
-Revocation can therefore prevent later continuation; retained history does not grant permission for another call.
+Whether Pi can resume a run is separate from whether the operator [authorizes another request](agents-md/consultant.md#authorization-scope).
 
 Continuation depends on the owning parent-session identity, retained transcript, recovery metadata and eligible run state. Reopening the same saved parent session preserves its identity; a process restart alone is not an ownership change. The native cleanup policy has a 90-day retention window for resumable records; other protection rules can keep them longer, while supporting files under the default temporary root can disappear sooner. Neither a transcript alone nor a saved report guarantees revival, and this configuration does not relocate storage or change cleanup policy.
 

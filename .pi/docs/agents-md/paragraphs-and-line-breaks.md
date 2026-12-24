@@ -28,8 +28,9 @@ so a reviewer can see which claim changed without comparing two copies of the pa
 
 ## Where to put an addition
 
-Keep a reason next to the decision it explains, on its own source line.
-A separate action belongs in a new paragraph or list item, as in this plan excerpt:
+Keep a reason in the same paragraph as the decision it explains.
+A separate action belongs in a new paragraph or list item.
+In this plan, each sentence starts on its own source line:
 
 ```markdown
 Keep the old index until its replacement is ready.
@@ -42,6 +43,16 @@ In ordinary [CommonMark prose][soft-break], the first newline is a soft break;
 the blank line starts a second paragraph.
 If a renderer displays single newlines as visible breaks, a source wrap changes what the reader sees.
 A project may also require one source line per paragraph.
+
+Within those constraints, match the wrapping of nearby prose when it follows a consistent pattern.
+For example, if a README section keeps each multi-sentence paragraph on one source line,
+wrap an added paragraph the same way.
+That convention affects line breaks, not where a new point begins.
+
+A single short sentence gives no evidence of how the author wraps longer paragraphs.
+When no pattern is clear, start each sentence on a new source line and break long sentences at natural clause boundaries.
+This default applies to additions as well as new documents,
+so a plan can keep the benefits of small changes as work progresses.
 
 Apply wrapping only to new or revised prose where it preserves the intended layout and meaning.
 A verbatim quotation, code sample, URL, table row, or intentional hard break keeps its form,
@@ -62,7 +73,7 @@ even if `read` cannot display the entire line.
   [Grafana Tempo][tempo] adopted [semantic line breaks][sembr] for new and edited prose
   so reviewers can comment on individual claims in dense, AI-assisted writing.
   [Dart's website instructions][dart] combine semantic breaks with a soft 80-character target.
-  The local rule adopts the sentence and clause boundaries without prescribing a width or reformatting untouched text.
+  The local rule uses sentence and clause boundaries as a fallback without prescribing a width or reformatting untouched text.
 
 ## Why the rule is in the shared instructions
 

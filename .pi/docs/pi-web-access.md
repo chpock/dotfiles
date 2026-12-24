@@ -39,7 +39,11 @@ A change of directory does not migrate cached fetch results.
 
 ```json
 {
-  "provider": ["exa", "openai", "parallel-mcp", "degoog", "duckduckgo", "keenable", "anysearch"],
+  "provider": [
+    "exa", "openai", "parallel-mcp", "degoog", "duckduckgo", "keenable", "anysearch",
+    "tinyfish", "tavily", "querit", "firecrawl", "ollama", "linkup", "valyu", "parallel-rest", "serpapi"
+  ],
+  "openaiSearchProviders": ["openai"],
   "fetchRouting": {
     "providers": ["http", "jina"],
     "allowRemoteHostedProviders": true
@@ -49,75 +53,95 @@ A change of directory does not migrate cached fetch results.
 
 | Setting | Why it is set | If omitted |
 | --- | --- | --- |
-| `provider` | Collect results from every backend that needs no new local setup. The array includes the six anonymous backends and OpenAI using the existing Codex login. It is a default, not a restriction on explicit per-call choices. | Without `searchRouting`, `auto` tries providers sequentially and returns the first nonempty answer or result set. SearXNG comes first if configured. With active Codex (or `openai` with ChatGPT OAuth), OpenAI comes before Exa; with OpenCode Go/DeepSeek, Exa comes first. |
+| `provider` | Search all 16 backends with a configured credential or a public endpoint that needs no local setup. This prioritizes source coverage without requiring the user to name a provider. | Without `searchRouting`, `auto` tries providers sequentially and returns the first nonempty result. |
+| `openaiSearchProviders` | Use the ordinary Pi `openai` provider for the OpenAI search backend. This temporarily excludes `openai-codex` from the credential lookup because of the [local vault-mode incompatibility](#openai-search-authentication). | The extension looks up Pi credentials in the order `openai-codex`, then `openai`. It does not switch credentials after an HTTP error. |
 
-The workflow and browser options use the extension defaults. Ordinary search runs with `workflow: "none"`: it does not open the curator or request a separate summary. Browser-cookie access is off unless separately enabled via the environment. If you explicitly open the local curator, it normally opens the browser automatically.
+Search defaults to `workflow: "none"`, so it does not open the curator or request a separate summary.
+Browser-cookie access is enabled for the configured Chromium profile.
 
-**Each search query that uses the default attempts every provider in `provider` in parallel.** A `web_search` call containing several queries does this separately for each query; `source_check` uses the same provider selection. An explicit per-call `provider` overrides the list; `auto` uses the configured default. The extension waits for the provider calls to settle, combines successful results and deduplicates by URL. If all providers fail, that query fails. This sends the query to more services and can use more quota than `auto`; the response can also wait for a slower backend.
+**Each search query that uses the default attempts every provider in `provider` in parallel.**
+A `web_search` call containing several queries does this separately for each query; `source_check` uses the same provider selection.
+An explicit per-call provider overrides the list. Passing `provider: "auto"` uses the configured default.
+The extension waits for the provider calls to settle, combines successful results and deduplicates by URL.
+If all providers fail, that query fails.
+Compared with the sequential fallback used when no default or routing is configured, this can spend more quota and make the caller wait for a slower backend.
+This route can spend account credits and incur charges, including Parallel Search API charges after its free allowance is used.
+The provider list does not enforce a spending cap.
+
+For broad research, run searches with different terms and read the strongest primary sources.
+If the response is shortened, use `get_search_content` with its `responseId` to check additional results.
+Searching multiple indexes improves coverage but cannot guarantee that every relevant page is found.
 
 In the default `web_search` workflow, provider failures appear in the query's answer or error. The `source_check` response lists only whole-query failures as search errors. For partial failures, retrieve its `responseId` with `get_search_content` and look for `Provider errors` in the stored `summary`.
 
-`searchRouting` is absent because a sequential fallback route is not the selected behavior. Removing only its `providers` field would make the configuration invalid: `searchRouting` requires that array and `fallbackOn`. Its `useCurrentModel` flag does not control OpenAI in the parallel list. Do not substitute `provider: "all"`: it uses an internal subset and omits the five explicit-only anonymous providers. See the installed [config parser](../agent/npm/node_modules/pi-web-access/dist/index.js#L24554-L24664), [parallel dispatch](../agent/npm/node_modules/pi-web-access/dist/index.js#L24999-L25074) and [`auto` order](../agent/npm/node_modules/pi-web-access/dist/index.js#L25146-L25212).
+`searchRouting` is absent because this setup uses the fixed `provider` list, not a sequential fallback route.
+Do not replace the list with `provider: "all"`: that mode only tries its built-in subset and omits some configured backends, including both custom providers.
+See the installed [provider selection and fallback](../agent/npm/node_modules/pi-web-access/dist/index.js#L23137-L23205).
+
+## Search credentials
+
+Search API keys live in `~/.config/pi/web-search-secrets.yaml` under `<provider>.<KEY_NAME>`.
+Keep that file private. Do not copy key values into `web-search.json` or export them for Pi startup.
+Each configured credential runs `/usr/bin/yq -er` when the client needs it.
+The `strings` filter and exit-status check reject missing or non-string fields rather than returning `null` as a key.
+
+| YAML provider | `web-search.json` credential field | Behavior in the default list |
+| --- | --- | --- |
+| `exa`, `keenable`, `anysearch` | `exaApiKey`, `keenableApiKey`, `anysearchApiKey` | Use account quotas rather than the corresponding public quotas. |
+| `tinyfish`, `tavily`, `querit`, `firecrawl`, `ollama`, `linkup`, `valyu` | The corresponding `<provider>ApiKey` field | Use the provider's API and account quota. |
+| `parallel` | `customSearchProviders.parallel-rest.apiKey` | Uses the Search API account separately from the public `parallel-mcp` backend. |
+| `serpapi` | `customSearchProviders.serpapi.apiKey` | Uses the [upstream SerpApi recipe](https://github.com/nicobailon/pi-web-access/blob/v0.49.0/docs/custom-providers.md#serpapi) for Google organic results. |
+
+Firecrawl also requires `firecrawlBaseUrl`, set to `https://api.firecrawl.dev`.
+API base URLs do not accept command credential syntax.
+Set neither `FIRECRAWL_BASE_URL` nor numbered `TAVILY_API_KEY_1` through `TAVILY_API_KEY_20` environment variables if you want to preserve the configured Firecrawl endpoint and use only the YAML-sourced Tavily credential.
+
+### Parallel: anonymous and account-backed search
+
+The default list keeps `parallel-mcp` anonymous on the [public legacy MCP endpoint](https://docs.parallel.ai/integrations/mcp/search-mcp).
+Leave both `parallelApiKey` and `PARALLEL_API_KEY` unset: the two built-in Parallel clients share that credential, and setting either source would authenticate the default MCP requests.
+
+The default list also calls `parallel-rest` for every query.
+The custom provider sends the key in the `x-api-key` header to `/v1/search`, uses `advanced` mode and caps the request at ten results to avoid per-result surcharges.
+It returns URLs, titles and the first excerpt. It does not forward `objective` or `recencyFilter`.
+Using both Parallel backends covers the public fast search and the account-backed advanced search without making the user select a provider.
+
+## OpenAI search authentication
+
+The `openai` search backend uses the API key already configured for Pi's `openai` provider.
+This setting does not change the provider or model used for chat.
+The extension selects a search model separately, preferring Luna-family models unless `openaiSearchModel` is set.
+If Pi cannot supply credentials, the extension can use `OPENAI_API_KEY` or `openaiApiKey`; neither is needed here.
+See the [installed credential selection](../agent/npm/node_modules/pi-web-access/openai-search.ts#L293-L374).
+
+In this installation, `openai-codex` works for chat but fails in `pi-web-access` with HTTP 401 when CortexKit OpenAI Auth runs in vault mode.
+CortexKit exposes a placeholder to Pi's model registry and supplies the real token when its request handler runs.
+The extension sends its own Responses request with the registry value, bypassing that handler and sending the placeholder instead of the token.
+Keep the explicit `openai` selection until [pi-web-access issue #788](https://github.com/nicobailon/pi-web-access/issues/788) is fixed and hosted search has been verified with this vault-backed setup.
 
 ## Page reading fallback
 
-`fetchRouting.providers` keeps direct HTTP first and Jina Reader as the only fallback in the ordinary page-reading route. The agent can read some public articles and discussions whose text is not available through direct extraction, without choosing a different tool or supplying an API key. A successful direct read ends the route; Jina is tried only after a recoverable failure. It does not run if direct extraction returns the wrong text without reporting an error.
+`fetchRouting.providers` tries direct HTTP, Jina Reader without a key, and then TinyFish with the configured `tinyfishApiKey`.
+Each reader runs only if the preceding read fails in a way that allows another attempt.
+The first successful read ends the route, even if it returned incomplete text without reporting an error.
 
-`fetchRouting.allowRemoteHostedProviders: true` permits this fallback to send the page URL to Jina, which fetches the page from its own infrastructure. Without this flag, the extension skips Jina for remote URLs. The explicit two-entry list excludes all other hosted fallback services. Raw reads, authenticated reads, and same-origin-only reads do not use Jina. This route does not change search providers or the `none` workflow. See the installed [fetch routing](../agent/npm/node_modules/pi-web-access/dist/index.js#L11657-L11757) and [Jina Reader request](../agent/npm/node_modules/pi-web-access/dist/index.js#L11304-L11341).
+`fetchRouting.allowRemoteHostedProviders: true` permits the extension to send the page URL to Jina or TinyFish so they can read it from their infrastructure.
+Without this flag, the extension skips both for remote URLs.
+Raw reads, authenticated reads, and same-origin-only reads do not use either hosted reader.
+This route does not change search providers or the `none` workflow.
+See the installed [fetch routing](../agent/npm/node_modules/pi-web-access/dist/index.js#L11824-L11942), [Jina Reader request](../agent/npm/node_modules/pi-web-access/dist/index.js#L11412-L11433), and [TinyFish extraction](../agent/npm/node_modules/pi-web-access/tinyfish.ts#L338-L372).
 
-## Provider availability
+## Other search providers
 
-The tables cover all 48 search IDs accepted by version 0.48.0. `auto` and `all` are selection modes, not backends. The local availability snapshot is for **2026-11-26**. A selected provider has a supported access path without new setup; that does not guarantee that the remote service will return results from this network. Exa returned sources in ordinary research. The other selected providers were classified from the installed implementation, published provider contracts where available, and local credential metadata, not from live search results.
+The installed [provider list](../agent/npm/node_modules/pi-web-access/dist/index.js#L22492-L22493) is the source of truth for supported names.
+Version 0.49.0 removed 14 built-in search providers, including SerpApi.
+Most have [custom-provider recipes](https://github.com/nicobailon/pi-web-access/blob/v0.49.0/docs/custom-providers.md).
+`auto` and `all` are selection modes, not backends.
 
-### Selected: no new setup
+The default `degoog` provider uses the [public Degoog JSON API](https://degoog-org.github.io/docs/api.html).
+`duckduckgo` uses DuckDuckGo's public HTML search, which may rate-limit or block automated clients.
+Both are subject to the service's availability and limits.
 
-| ID | Why it is eligible | Limits |
-| --- | --- | --- |
-| `exa` | [Public Exa MCP](https://exa.ai/docs/get-started/exa-mcp) is used without an Exa API key. | The anonymous service is rate-limited. |
-| `openai` | Uses the existing Pi `openai-codex` login and selects a search model separately from the active agent model. No new login or API key is needed. | Requires working Codex authorization, a search-capable model and available account quota. It can use Codex even while the agent runs DeepSeek through OpenCode Go. |
-| `parallel-mcp` | [Public Parallel Search MCP](https://docs.parallel.ai/integrations/mcp/search-mcp) has anonymous access. Version 0.48.0 uses the legacy endpoint, which [Parallel still documents as running](https://docs.parallel.ai/integrations/mcp/quickstart#migration-from-the-search-mcp-and-task-mcp). | Rate-limited. The separate `parallel` REST provider requires a key. |
-| `degoog` | The extension defaults to the public `https://degoog.org` instance and uses its [JSON search API](https://degoog-org.github.io/docs/api.html). No endpoint or key needs to be set locally. | Instance limits and engine availability apply. Other instances may enable authentication. |
-| `duckduckgo` | Uses [DuckDuckGo's public HTML search](https://duckduckgo.com/duckduckgo-help-pages/features/non-javascript). | The extension spaces requests, caps their frequency and backs off after a bot check. An IP-level block can temporarily make it unavailable. |
-| `keenable` | Uses Keenable's [public `/v1/search/public` endpoint](https://docs.keenable.ai/guides/keyless-access). | Anonymous requests share per-IP limits. |
-| `anysearch` | [AnySearch supports anonymous `/v1/search` requests](https://www.anysearch.com/docs/auth.md). | Anonymous requests use per-IP limits and a daily free quota. |
-
-In the independent OpenAI path, the extension looks for Pi credentials through `openai-codex` and then `openai`, unless `openaiSearchProviders` changes that order. If neither works as a credential source, it can use `OPENAI_API_KEY` or `openaiApiKey`. The active agent model is not used to choose a credential in this path. OpenAI's automatic search model selection prefers Luna-family models from the relevant Pi catalog, unless `openaiSearchModel` is set. See the [installed auth/model selection](../agent/npm/node_modules/pi-web-access/openai-search.ts#L293-L374).
-
-### Not available locally: other prerequisites
-
-| ID | Missing local prerequisite |
-| --- | --- |
-| `searxng` | A SearXNG JSON search endpoint (`searxngBaseUrl` or `SEARXNG_BASE_URL`). |
-| `firecrawl` | A Firecrawl API base URL (`firecrawlBaseUrl` or `FIRECRAWL_BASE_URL`). A hosted or protected instance also needs credentials. |
-| `ninerouter` | A 9router base URL (`ninerouterBaseUrl` or `NINEROUTER_BASE_URL`) with search configured; a protected gateway also needs a key. |
-| `brightdata` | Both `BRIGHTDATA_API_KEY` and a SERP zone (`BRIGHTDATA_SERP_ZONE`), or their config equivalents. A Web Unlocker zone is not a SERP zone. |
-| `cloudflare` | A Cloudflare account ID and API token with Workers AI Read and AI Gateway Read, plus access to a search backend through the gateway. |
-| `gemini` | No Gemini API key, Google Application Default Credentials setup or authenticated Gemini gateway is configured. The separate Gemini Web path needs explicitly enabled browser cookies and an existing Gemini sign-in. |
-| `kimi` | Pi authentication for a Kimi Code Plan (the package checks `kimi-coding` and `kimi-code`). |
-| `xai` | Pi credentials for `xai`, or `XAI_API_KEY` / `xaiApiKey` for standalone search. |
-
-### Not available locally: missing API credentials
-
-None of these providers has its required search credential configured in this setup. The table gives the environment variable for each; the [installed configuration reference](../agent/npm/node_modules/pi-web-access/README.md#configuration) lists the corresponding JSON keys and provider-specific options.
-
-| ID | Credential | ID | Credential |
-| --- | --- | --- | --- |
-| `autom` | `AUTOM_API_KEY` | `baizhi` | `BAIZHI_API_KEY` |
-| `bocha` | `BOCHA_API_KEY` | `brave` | `BRAVE_API_KEY` |
-| `ceramic` | `CERAMIC_API_KEY` | `cloro` | `CLORO_API_KEY` |
-| `deepseek` | `DEEPSEEK_API_KEY`, not OpenCode Go credentials | `jina` | `JINA_API_KEY` for Search; Jina Reader is separate |
-| `kagi` | `KAGI_API_KEY` | `linkup` | `LINKUP_API_KEY` |
-| `mistral` | `MISTRAL_API_KEY` | `ollama` | `OLLAMA_API_KEY` for Ollama Cloud, not a local daemon |
-| `outcrawl` | `OUTCRAWL_API_KEY` | `parallel` | `PARALLEL_API_KEY` for REST; `parallel-mcp` is separate |
-| `perplexity` | `PERPLEXITY_API_KEY` | `querit` | `QUERIT_API_KEY` |
-| `search1api` | `SEARCH1API_KEY` | `searchapi` | `SEARCHAPI_API_KEY` |
-| `searchinfinity` | `SEARCHINFINITY_API_KEY` | `serpapi` | `SERPAPI_KEY` |
-| `serpbase` | `SERPBASE_API_KEY` | `serpdive` | `SERPDIVE_API_KEY` |
-| `serper` | `SERPER_API_KEY` | `serply` | `SERPLY_API_KEY` |
-| `sofya` | `SOFYA_API_KEY` | `specstream` | `SPECSTREAM_API_KEY` |
-| `tabstack` | `TABSTACK_API_KEY` | `tavily` | `TAVILY_API_KEY` or a numbered key (`TAVILY_API_KEY_1` … `TAVILY_API_KEY_20`) |
-| `tinyfish` | `TINYFISH_API_KEY` | `valyu` | `VALYU_API_KEY` |
-| `xcrawl` | `XCRAWL_API_KEY` | `you` | `YDC_API_KEY` |
-| `zai` | `ZAI_API_KEY` for a GLM Coding Plan | | |
-
-For updates, use the installed [search ID list](../agent/npm/node_modules/pi-web-access/dist/index.js#L24532-L24550) and [availability checks](../agent/npm/node_modules/pi-web-access/dist/index.js#L24891-L24942) as the source of truth. Fetch-only providers and PDF parsers are not part of the search list.
+For other providers, see the [installed configuration reference](../agent/npm/node_modules/pi-web-access/README.md#configuration) for key fields and provider-specific settings.
+For example, SearXNG needs an instance with the JSON search API enabled, and 9router needs a gateway with search configured.
+Gemini Web requires browser-cookie access and a signed-in browser profile; Gemini API authentication is separate.

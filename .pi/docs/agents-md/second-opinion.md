@@ -2,11 +2,13 @@
 
 ## Decision and ownership
 
-**Current policy (2026-11-21):** The operator removed `reviewer` from the mandatory companion list. Launching `reviewer` no longer requires `second-opinion` by itself. The general task-based conditions still apply, and `oracle`, `researcher`, and `evidence-auditor` still require a companion on the same target and question.
+**Invocation policy (2026-11-21):** The operator removed `reviewer` from the mandatory companion list. Launching `reviewer` no longer requires `second-opinion` by itself. The general task-based conditions still apply, and `oracle`, `researcher`, and `evidence-auditor` still require a companion on the same target and question.
 
 The 2026-11-14 decision introduced the three general task-based conditions and the four-role companion list described in the history below. The [2026-11-17 scope clarification](#2026-11-17--critique-scope-not-duplicate-execution) changed briefing and inspection depth, not invocation conditions.
 
-The authoritative instructions are in [`agent/APPEND_SYSTEM.md`, Independent second opinion](../../agent/APPEND_SYSTEM.md#independent-second-opinion). This document records the operator's goals, the alternatives considered, the deliberation with Fable, and the later scope clarification. It is explanatory decision history, not another invocation rule or a required read before every consultation. Historical quotations below are rejected or superseded proposals unless identified as selected.
+In `agent/APPEND_SYSTEM.md`, [Independent second opinion](../../agent/APPEND_SYSTEM.md#independent-second-opinion) specifies when to obtain this review, how to brief the advisor and what to do if the review is unavailable. [Delegation](../../agent/APPEND_SYSTEM.md#delegation) governs how the parent assesses the reply, as it does for [advice from other subagents](delegation.md#assessing-subagent-advice).
+
+This document records the operator's goals, the alternatives considered, the deliberation with Fable, and the later scope clarification. It is explanatory decision history, not another invocation rule or a required read before every consultation. Historical quotations below are rejected or superseded proposals unless identified as selected.
 
 The [role definition](../../agent/agents/second-opinion.md) owns how the advisor assesses an assignment. The [pi-subagents guide](../pi-subagents.md#independent-second-opinion) owns runtime configuration; the [instruction-layer guide](instruction-layers.md) owns loading and inheritance boundaries. The 2026-11-14 decision changed parent instructions, not the role's model, thinking level, tools, providers, prompt, or inspection-only authority. The 2026-11-17 clarification also updates the role's evidence-inspection step. Earlier model choices remain recorded in the [model decision journal](../model-decisions.md#2026-11-04--independent-second-opinion-on-deepseek-flash).
 
@@ -16,7 +18,7 @@ Before the 2026-11-14 decision, the operator reported that the existing instruct
 
 The purpose is not merely to have a second agent recheck risks the primary already recognizes. An independently discovered problem should cause the primary to reconsider its reasoning, including when the primary initially considers its answer complete and sees no risk. Confidence is not evidence of completeness.
 
-The selection combined the operator's explicit constraints with the existing scope retained in the approved text:
+The 2026-11-14 selection combined the operator's explicit constraints with the scope retained at the time:
 
 - Describe positive conditions for using `second-opinion`, rather than a list of cases in which it should not be used.
 - Keep the instructions scoped to this role. A sentence such as “handle simple work directly” could interfere with unrelated delegation, evidence, or workflow obligations.
@@ -132,6 +134,18 @@ The operator accepted that complete wording and authorized its application, toge
 
 ## Why the selected formulation fits the goal
 
+A parent that asks for research to resolve a specific question already has a use for the answer. A required `second-opinion` can start with an answer the parent already considers complete. A rule that only says when to launch the advisor leaves two problems: the parent could ignore the reply after launching, and it may not know what to ask the advisor to look for when nothing seems wrong.
+
+“Obtain and assess” makes the review part of reaching the answer. The parent needs an independent examination of its reasoning, including facts, assumptions and alternatives it may have overlooked. The [brief](../../agent/APPEND_SYSTEM.md#independent-second-opinion) gives the advisor the actual argument to challenge without requiring the parent to predict the mistake. A launch alone leaves the review unfinished.
+
+In the earlier wording, *commit to* meant adopting a position or course of action. The phrase “in any domain” separated the verb from its preposition. An executor reported interpreting the verb as a Git operation and pausing for a second opinion solely because a Git commit was next.
+
+The rule now puts “In any domain” first and gives each condition its own verb. The parent can develop a provisional answer or explore a design, but it must assess the required review before **settling on** the answer or **adopting** the design or plan. Using “settling on” throughout could suggest that only the choice of an action matters. **Taking** covers both making a decision and performing an action. An action can be costly to reverse even when someone else specified it and there is no separate planning step.
+
+For example, recording an already approved change in Git does not by itself require another consultation. If the operation is costly to reverse, the third condition still applies. The separate requirement for explicit authorization to create a Git commit remains in `AGENTS.md`.
+
+The earlier result-handling paragraph served as a safeguard against a purely formal consultation. Keeping it specific to this role would imply that a fact reported by a researcher deserves a different check from the same fact raised by `second-opinion`. Simply deleting it would leave “assess” open to interpretation: a parent could count agreement as confirmation without checking the premise. The [common assessment rule](delegation.md#assessing-subagent-advice) makes the standard explicit for both replies. Neither the three conditions below nor the separate companion requirement depends on whether the parent expects to change its answer.
+
 The three branches identify different structures in which independent challenge can help:
 
 | Selected phrase | Reason for the wording |
@@ -142,15 +156,31 @@ The three branches identify different structures in which independent challenge 
 
 These properties can be present when the parent is fully confident. The advisor's own prompt supplies the method for inspecting framing, assumptions, alternatives, and completeness; the parent instruction supplies when to request that inspection and how to use the result.
 
-The companion branch remains distinct. Launching a role on the current list in APPEND is sufficient, regardless of how the parent classifies the general task-based conditions. Original evidence is supplied independently, both outputs are assessed, and the advisor does not replace the specialist.
+Launching a specialist on the current list in APPEND is enough to require a second opinion, regardless of the general task-based conditions. This rule only applies once the parent has chosen the specialist. On its own, it would not prevent the parent from choosing the advisor instead. APPEND therefore rules out substitution alongside the launch requirement, naming the second opinion explicitly before referring to both opinions.
 
-The whole-section organization follows `writing-for-agents`: a separate condition for each invocation branch; briefing obligations together; verification and reassessment together; failure handling explicit; method and identity left in the role prompt where appropriate. The full operative text is maintained only in APPEND, rather than copied into this decision record or the runtime guide.
+The two agents address the [same question in different ways](#meaning-of-the-clarification). Once both have the original material they need, they work in parallel rather than waiting for one verdict to guide the other. A prior finding can itself be the subject of the check: an auditor needs to see the claim in a research brief, but should not be told to confirm it. The parent assesses both results before accepting the review or consultation.
+
+The role-specific instructions keep the invocation conditions, briefing obligations and failure handling together. Verification and reassessment belong together under Delegation, where the parent accepts results. The advisor's own inspection method stays in its role prompt. This guide explains those choices without maintaining a second copy of the instructions.
 
 ## Retained safeguards and boundaries
 
-Fresh context and a bounded inspection-only assignment remain required. The brief retains the question, goal, constraints, prior decisions, original evidence, options, and rationale without presenting another agent's verdict as the desired answer. The parent verifies material claims against primary evidence, the task contract, and operator priorities; records accepted, rejected, or unresolved concerns; preserves evidence gaps; and escalates changed commitments or unsettled compromises.
+Fresh context determines what the advisor inherits. Inspection-only scope determines what the parent may ask it to do. The [role defaults](../pi-subagents.md#independent-second-opinion) cannot supply a missing decision or prevent an overly broad assignment.
 
-The change grants no new child delegation authority, no approval authority, and no permission to substitute model agreement for verification. It retains the original anti-recursion and missing-required-opinion rules. It does not change shared AGENTS policy, the task workflow, model selection, or tool permissions.
+The question and intended outcome give the advisor a basis for comparing the plausible options in the brief. The advisor examines the parent's current reasoning without treating it or another agent's verdict as the expected answer.
+
+The brief distinguishes approved constraints from prior decisions. A constraint might require compatibility with existing clients. A prior decision might settle which versions to support. Without that decision the advisor could assess a sound argument against the wrong set of clients. Evidence anchors, such as a file and line range or a specific passage in a source, let the advisor check the premises independently.
+
+Critiquing the reasoning and looking for material omissions are distinct parts of the [assignment](#meaning-of-the-clarification). An argument about compatibility may be correct for every version it covers yet omit a supported version. Checking that gap does not require repeating the entire investigation. The advisor can also conclude that the reasoning holds and no material issue was found.
+
+Suppose the advisor reports that the parent omitted a supported client version and concludes that the proposal is incompatible. The parent checks the support commitment and the evidence for that version. It may confirm the omission but leave compatibility open: an untested version has not necessarily failed. The [assessment](delegation.md#what-changes-after-assessment) explains what changed, what remains unknown and why. Dropping support would change a commitment and requires an [operator decision](../../agent/AGENTS.md#working-style).
+
+If the version was already covered, the parent can explain the evidence and retain its conclusion. A useful review need not produce a change or force the parent to [repeat the analysis](#8-full-section-refinements). The same standard applies when the advisor agrees with the original argument.
+
+If checking an opinion required another opinion, each check would leave the parent with a new opinion to verify. The word **itself** breaks that loop without exempting later decisions. Checking which client versions are supported does not by itself require another consultation. If the check leads to a protocol redesign with interdependent decisions, the design requires one.
+
+The [delegation rule](delegation.md#one-coordinator-two-audiences) already reserves all launches for the primary agent. For example, when the parent launches `oracle`, the parent also launches `second-opinion`. A fresh child does not automatically load the parent's APPEND. In a [fork](instruction-layers.md#fork-is-not-fresh-context-isolation), the child can see the parent's instructions, but `pi-subagents` tells it to ignore inherited coordination duties and not to launch subagents. Repeating the authority limit in the consultation rule adds no separate obligation.
+
+The consultation policy grants no new approval authority and retains the original rule for an unavailable required opinion. It does not change shared AGENTS policy, the task workflow, model selection, or tool permissions.
 
 ## Accepted limits and activation
 

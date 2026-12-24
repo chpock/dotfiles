@@ -10,7 +10,9 @@ This skill connects the task's agreed outcomes to stages, current evidence and a
 
 External working storage solves a separate continuity problem. Plans, scratch reproductions and test evidence can otherwise become scattered across source checkouts, temporary directories and unrelated sessions. The persistent project/task namespace is a fallback for unassigned artifacts, not a relocation mechanism for explicit destinations, project deliverables or native reports.
 
-Task storage is persistent/durable for the entire task, whether execution takes a day, a week, a month or longer. After completion it may be garbage-collected at any time. Persistence supports continuity during the task, not permanent archival. Knowledge needed by maintained deliverables belongs in their maintained project locations rather than in references to task-storage files.
+Files in task storage persist for the entire task, even across sessions. Agents can therefore rely on them while work is in progress without keeping extra copies in the repository.
+
+After task completion, those files may be deleted at any time. Artifacts meant to outlive the task must not reference them. Record the information those artifacts need in maintained project locations.
 
 ## Primary-agent and delegated-work boundary
 
@@ -88,7 +90,7 @@ Material decisions and concise current state belong in the plan. Detailed logs a
 | Owner | Responsibility |
 | --- | --- |
 | [Shared `AGENTS.md`, Task working files](../../AGENTS.md#task-working-files) | Destination precedence, task-storage lifetime, independence of durable artifacts, no relocation/extra copies, maintained project locations, established task-path continuity and ambiguity/failure escalation. |
-| [Primary `APPEND_SYSTEM.md`](../../APPEND_SYSTEM.md) | Owns the operator-facing pause rule, the instruction to read/reread this skill for matching work and the requirement to pass selected absolute paths to delegated agents. |
+| [Primary `APPEND_SYSTEM.md`](../../APPEND_SYSTEM.md) | The operator-facing pause rule, the conditions for following and loading this skill, and the requirement to pass selected absolute paths to delegated agents. |
 | [`SKILL.md`](SKILL.md) and its conditional branches | Task lifecycle, plan contents/readiness, identity/lookup/state transitions and the operative resolver/naming/create-only-when-needed procedure. |
 | [Task-workspace reference](../../../docs/agents-md/task-workspaces.md) | Detailed resolver contract, rationale, examples, normalization, retention and limits. Explanatory, not a required additional read. |
 | `ck-testing` | Test-design methods; those instructions are not duplicated here. |
@@ -101,13 +103,24 @@ Existing project conventions and explicit task requirements remain controlling. 
 
 The Pi-specific user skill location is `~/.pi/agent/skills/ck-task-workflow/SKILL.md`. Pi discovers `<agent-dir>/skills/` automatically; the agent directory defaults to `~/.pi/agent` and can be overridden with `PI_CODING_AGENT_DIR`. Pi advertises the skill's name, description and path; its body is loaded with `read`, not an assumed tool named `skill`.
 
-The primary-agent pointer in `APPEND_SYSTEM.md` covers plan/roadmap creation and management, starting/resuming/completing multi-step work and unassigned working-file placement. It requires rereading after context loss. Conditional references carry their own loading conditions; reloading only the main file does not recover a needed planning branch.
-
-Persistent instructions and task recovery are distinct. Reading the skill recovers the procedure, not a forgotten task path, decisions or evidence. The current assignment, plan and handoff carry those separately; ambiguous recovery remains subject to the global escalation rule.
-
 The primary agent retains normal skill discovery; default child catalogs omit this skill. Shared `AGENTS.md` does not impose the workflow read requirement, and fresh native children do not automatically load the operator's APPEND. This separates routine instruction delivery, not filesystem access or authority: a child may read an assigned workflow document, and a fork can retain the parent's instructions and previously read skill text.
 
 The [instruction-layer guide](../../../docs/agents-md/instruction-layers.md#how-the-selected-mechanism-works) explains fresh/fork loading and project APPEND replacement. Same-name project skills and supported launch overrides can affect the resolved instructions; inspect the effective location when validating availability. Discovery and delivery do not guarantee correct application.
+
+### When to follow the workflow and when to load it
+
+The [primary instruction](../../APPEND_SYSTEM.md#task-working-files) calls `ck-task-workflow` a **skill** to point the agent to Pi's skill catalog. The name alone could also identify a command or tool. Pi already supplies the file path and tells the agent how to load the skill, so the instruction need not repeat the tool name, filename or path.
+
+The two sentences answer different questions:
+
+- **Follow** depends on the work: creating or managing task plans or roadmaps, starting, resuming or completing multi-step work, or choosing a location for otherwise-unassigned task working files. Having the instructions in context never exempts the agent from following them.
+- **Load** depends on the current context. The agent needs the full text of [the entry file](SKILL.md) before proceeding. The [supporting files](#instruction-files-and-conditional-loading) retain their own loading conditions.
+
+For example, when the agent finishes a task, a conversation summary may say it read the skill at the start but omit [how to assess unmet criteria](SKILL.md#complete-or-hand-off). The summary might also omit the read entirely. In both cases the agent needs the same instructions. A catalog description, a record of a previous read or an excerpt cannot substitute for the full text.
+
+The current request may give no indication that the skill text was ever present. Checking what the agent has now covers both first use and recovery after compaction without asking it to detect when the text disappeared. If the full text is present, the agent can follow it without loading a duplicate.
+
+Loading the skill restores the procedure, not the task's chosen path, decisions or evidence. The assignment, plan and handoff carry those separately; the [continuity rule](../../AGENTS.md#task-working-files) still governs ambiguous paths.
 
 ## Maintaining and validating the skill
 
